@@ -1,0 +1,102 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+neoForge {
+    version = neo_version
+    validateAccessTransformers = true
+
+    runs {
+        client {
+            client()
+            gameDirectory = file('run/client')
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            gameDirectory = file('run/server')
+        }
+    }
+
+    mods {
+        rustboost {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Rust native layer
+// ---------------------------------------------------------------------------
+def nativeDir = layout.projectDirectory.dir('native/rustboost')
+def nativesOut = layout.buildDirectory.dir('generated/natives')
+
+def cargoOnPath = {
+    def name = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('win') ? 'cargo.exe' : 'cargo'
+    def path = System.getenv('PATH') ?: ''
+    return path.split(File.pathSeparator).any { dir -> dir && new File(dir, name).canExecute() }
+}
+
+def hostPlatform = {
+    def os = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+    def arch = System.getProperty('os.arch').toLowerCase(Locale.ROOT)
+    def osPart = os.contains('win') ? 'windows' : (os.contains('mac') ? 'macos' : 'linux')
+    def archPart = (arch.contains('aarch64') || arch.contains('arm64')) ? 'aarch64' : 'x86_64'
+    def libName = osPart == 'windows' ? 'rustboost.dll' : (osPart == 'macos' ? 'librustboost.dylib' : 'librustboost.so')
+    [dir: "${osPart}-${archPart}", lib: libName]
+}
+
+tasks.register('cargoBuild', Exec) {
+    group = 'build'
+    description = 'Builds the Rust native library for the host platform.'
+    workingDir = nativeDir.asFile
+    onlyIf {
+        if (project.hasProperty('skipNative')) {
+            logger.lifecycle('[rustboost] Native build skipped (-PskipNative).')
+            return false
+        }
+        if (!cargoOnPath()) {
+            logger.warn('[rustboost] cargo not found on PATH, the mod will use the Java fallback. Install Rust or pass -PskipNative.')
+            return false
+        }
+        return true
+    }
+    def bin = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('win') ? 'cargo.exe' : 'cargo'
+    commandLine bin, 'build', '--release'
+    inputs.dir(nativeDir.dir('src'))
+    inputs.file(nativeDir.file('Cargo.toml'))
+    outputs.dir(nativeDir.dir('target/release'))
+    standardOutput = System.out
+    errorOutput = System.err
+}
+
+tasks.register('bundleNatives', Sync) {
+    group = 'build'
+    description = 'Copies the host native library into the mod jar resources.'
+    dependsOn 'cargoBuild'
+    def platform = hostPlatform()
+    from(nativeDir.dir('target/release')) {
+        include platform.lib
+    }
+    into(nativesOut.map { it.dir("natives/${platform.dir}") })
+}
+
+sourceSets.main.resources.srcDir(nativesOut)
+tasks.named('processResources') { dependsOn 'bundleNatives' }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}

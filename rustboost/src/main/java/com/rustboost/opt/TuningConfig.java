@@ -1,0 +1,101 @@
+package com.rustboost.opt;
+
+import com.rustboost.RustBoost;
+import net.neoforged.fml.loading.FMLPaths;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+
+/** Small properties file in the {@code config} folder. No third party config library. */
+public final class TuningConfig {
+    private static final String FILE_NAME = "rustboost.properties";
+
+    private TuningConfig() {
+    }
+
+    /** Null when the loader is not running (for example in a headless check). */
+    private static Path path() {
+        try {
+            Path dir = FMLPaths.CONFIGDIR.get();
+            return dir == null ? null : dir.resolve(FILE_NAME);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    public static void load() {
+        Path path = path();
+        if (path == null) {
+            return;
+        }
+        Properties props = new Properties();
+        if (Files.isRegularFile(path)) {
+            try (InputStream in = Files.newInputStream(path)) {
+                props.load(in);
+            } catch (IOException e) {
+                RustBoost.LOGGER.warn("[RustBoost] Could not read {}", path, e);
+            }
+        }
+        boolean enabled = Boolean.parseBoolean(props.getProperty("enabled", "true"));
+        double targetFps = parseDouble(props.getProperty("targetFps"), 60.0);
+        double radius = parseDouble(props.getProperty("cullRadius"), 96.0);
+        Tuning.applyConfig(enabled, targetFps, radius);
+
+        boolean memoryControl = Boolean.parseBoolean(props.getProperty("memoryControl", "true"));
+        int minViewDistance = (int) parseDouble(props.getProperty("minViewDistance"), 6.0);
+        double memoryHigh = parseDouble(props.getProperty("memoryHigh"), 0.82);
+        double memoryCritical = parseDouble(props.getProperty("memoryCritical"), 0.90);
+        int baseViewDistance = (int) parseDouble(props.getProperty("baseViewDistance"), 0.0);
+        MemoryGovernor.applyConfig(memoryControl, minViewDistance, memoryHigh, memoryCritical, baseViewDistance);
+
+        Profiles.applyConfig(props.getProperty("profile", ""));
+        boolean fpsControl = Boolean.parseBoolean(props.getProperty("fpsControl", "true"));
+        int fpsBase = (int) parseDouble(props.getProperty("fpsBaseDistance"), 0.0);
+        ViewBudget.applyConfig(fpsControl, fpsBase);
+
+        boolean particleControl = Boolean.parseBoolean(props.getProperty("particlesControl", "true"));
+        int maxParticles = (int) parseDouble(props.getProperty("maxParticles"), 4000.0);
+        ParticleBudget.applyConfig(particleControl, maxParticles);
+    }
+
+    public static void save() {
+        Path path = path();
+        if (path == null) {
+            return;
+        }
+        Properties props = new Properties();
+        props.setProperty("enabled", Boolean.toString(Tuning.isEnabled()));
+        props.setProperty("targetFps", String.format("%.0f", 1000.0 / Tuning.targetFrameMs()));
+        props.setProperty("cullRadius", String.format("%.1f", Tuning.entityCullDistance()));
+        props.setProperty("memoryControl", Boolean.toString(MemoryGovernor.isEnabled()));
+        props.setProperty("minViewDistance", Integer.toString(MemoryGovernor.minDistance()));
+        props.setProperty("memoryHigh", String.format("%.2f", MemoryGovernor.highThreshold()));
+        props.setProperty("memoryCritical", String.format("%.2f", MemoryGovernor.criticalThreshold()));
+        props.setProperty("baseViewDistance", Integer.toString(MemoryGovernor.baseDistance()));
+        props.setProperty("profile", Profiles.configName());
+        props.setProperty("fpsControl", Boolean.toString(ViewBudget.isEnabled()));
+        props.setProperty("fpsBaseDistance", Integer.toString(ViewBudget.base()));
+        props.setProperty("particlesControl", Boolean.toString(ParticleBudget.isEnabled()));
+        props.setProperty("maxParticles", Integer.toString(ParticleBudget.maxPerSecond()));
+        try {
+            Files.createDirectories(path.getParent());
+            try (OutputStream out = Files.newOutputStream(path)) {
+                props.store(out, "RustBoost - live optimization settings");
+            }
+        } catch (IOException e) {
+            RustBoost.LOGGER.warn("[RustBoost] Could not write {}", path, e);
+        }
+    }
+
+    private static double parseDouble(String raw, double fallback) {
+        try {
+            return raw == null ? fallback : Double.parseDouble(raw.trim());
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+}

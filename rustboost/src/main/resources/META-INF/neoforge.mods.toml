@@ -1,0 +1,33 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+issueTrackerURL = "https://example.invalid/rustboost/issues"
+
+[[mods]]
+modId = "rustboost"
+version = "0.1.0"
+displayName = "RustBoost"
+authors = "RustBoost"
+description = '''
+Live optimization for NeoForge 1.21.1 with a Rust native layer.
+Measures frame and tick time at runtime, moves the entity culling radius with a
+Rust governor, and runs the per-frame culling batch in Rust. Falls back to Java
+when the native library cannot load.
+'''
+
+[[mixins]]
+config = "rustboost.mixins.json"
+
+[[dependencies.rustboost]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.rustboost]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"
