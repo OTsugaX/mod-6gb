@@ -3,3 +3,6 @@
 build/
 .gradle/
 run/
+.superpowers/
+site/
+*.log
