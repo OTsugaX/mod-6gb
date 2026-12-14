@@ -138,7 +138,7 @@ footer .fin{color:var(--orange);letter-spacing:2px;margin-bottom:8px}
 
 <section id="bench" class="wrap">
   <h2>Números do banco de testes</h2>
-  <p class="lead">Modpack de ~330 mods (NeoForge 1.21.1) · i5-6300U, 8 GB de RAM, Intel HD 520 · sessões de 30 min com profiler e log de GC. Método e dados completos no repositório.</p>
+  <p class="lead">Modpack de teste oficial: <b>Infinity Legacy II — Single Player</b> · máquina de 8 GB com <b>6 GB alocados ao jogo</b> e GPU integrada · sessões de 30 min com profiler, log de GC e roteiro fixo. Método e dados completos no repositório.</p>
   <div class="bench">
     <div class="big">
       <div><div class="from">24 FPS</div><div class="cap">combate, sem o mod</div></div>
@@ -152,6 +152,9 @@ footer .fin{color:var(--orange);letter-spacing:2px;margin-bottom:8px}
       <tr><td>Pior pausa de GC</td><td>475 ms</td><td class="ok">324 ms (alvo v0.3: ≤300)</td></tr>
       <tr><td>Tick do servidor</td><td>—</td><td class="ok">2–3 ms de 50 ms</td></tr>
     </table>
+    <div class="lead" style="margin:26px 0 0;font-size:14px">
+      <b style="color:var(--green)">Como medimos (o protocolo, sem atalhos):</b> roteiro fixo em todo teste — nascer no spawn, explorar até longe do ponto inicial, montar base com máquinas, e um combate forçado com 10 mobs invocados. Três medições por lado, sempre na mesma ordem. Instrumentos: profiler spark, log de GC da JVM (<code>-Xlog:gc*</code>) e a telemetria do próprio mod. Medimos primeiro sem o mod, depois com ele — nunca ao contrário. E o que não medimos direito, não entra na tabela.
+    </div>
   </div>
 </section>
 
@@ -173,9 +176,9 @@ footer .fin{color:var(--orange);letter-spacing:2px;margin-bottom:8px}
 
 <section id="modpack" class="wrap">
   <h2>Modpack de teste oficial</h2>
-  <p class="lead">Todas as funcionalidades do The Janitor foram testadas no <b>Infinity Legacy II — Single Player</b>: um modpack que combina tecnologia, RPG e exploração, projetado para entregar um desafio completo mesmo em máquinas modestas.</p>
+  <p class="lead">Todas as funcionalidades do The Janitor foram testadas no <b>Infinity Legacy II — Single Player</b>: um modpack que combina tecnologia, RPG e exploração, projetado para entregar um desafio completo mesmo em máquinas modestas — com <b>6 GB de RAM alocados ao jogo</b>.</p>
   <div class="grid">
-    <div class="card"><div class="ico">🎮 PRIMEIRO USUÁRIO</div><div class="t">Um jogador real, um PC real</div><div class="d">O primeiro usuário do The Janitor joga com i5-6300U, 8 GB de RAM e Intel HD 520 — a régua do projeto é a máquina que a maioria tem em casa.</div></div>
+    <div class="card"><div class="ico">🎮 PRIMEIRO USUÁRIO</div><div class="t">Um jogador real, um PC real</div><div class="d">A régua do projeto é uma máquina comum: 8 GB de memória, 6 GB alocados ao jogo e GPU integrada. Se funciona aqui, funciona na máquina da maioria.</div></div>
     <div class="card"><div class="ico">📜 QUOTE</div><div class="t">"Mais FPS, menos engasgos"</div><div class="d">"Mais FPS, menos engasgos, e uma experiência melhor em qualquer máquina!" — o resumo que o próprio time assina embaixo.</div></div>
   </div>
 </section>

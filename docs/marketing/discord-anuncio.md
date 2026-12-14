@@ -17,7 +17,7 @@ Seu modpack de centenas de mods, num PC de 8 GB. Você entra numa briga com 10 m
 • Perfis de um clique: leve, médio, pesado e auto
 • Núcleo de matemática em Rust, com fallback em Java
 
-🧪 **Do nosso banco de testes** (i5-6300U, 8 GB, Intel HD 520, modpack com ~330 mods):
+🧪 **Do nosso banco de testes** (8 GB de RAM, 6 GB alocados ao jogo, GPU integrada, modpack Infinity Legacy II — Single Player):
 • Combate: 24 fps → **63 a 78 fps estáveis**
 • Heap do servidor: 90% → 47% de pressão
 • Tick do servidor: 2 a 3ms de 50ms
@@ -43,7 +43,7 @@ Your 500-mod pack on an 8 GB PC. Ten zombies in and your FPS drops to 24. You qu
 • One-click profiles: light, medium, heavy, auto
 • A Rust math core with a Java fallback
 
-🧪 **From our test bench** (i5-6300U, 8 GB, Intel HD 520, ~330-mod pack):
+🧪 **From our test bench** (8 GB RAM, 6 GB allocated to the game, integrated GPU, Infinity Legacy II — Single Player pack):
 • Combat: 24 fps → **63-78 fps steady**
 • Server heap: 90% → 47% pressure
 • Server tick: 2-3ms of 50ms
