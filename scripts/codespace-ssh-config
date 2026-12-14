@@ -1,0 +1,9 @@
+Host cs.rustboost-test-x5v9q9p6vwv6cv7g9.master
+	User codespace
+	ProxyCommand /home/novalaos/.local/bin/gh cs ssh -c rustboost-test-x5v9q9p6vwv6cv7g9 --stdio -- -i /home/novalaos/.ssh/codespaces.auto
+	UserKnownHostsFile=/dev/null
+	StrictHostKeyChecking no
+	LogLevel quiet
+	ControlMaster auto
+	IdentityFile /home/novalaos/.ssh/codespaces.auto
+

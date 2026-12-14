@@ -111,7 +111,7 @@ public final class Tuning {
 
     public static String statusLine() {
         return String.format(Locale.ROOT,
-                "enabled=%s tier=%d frame=%.2fms (%.0f fps) target=%.2fms raio=%.0f puladas/s=%.0f total=%d native=%s calls=%d",
+                "enabled=%s tier=%d frame=%.2fms (%.0f fps) target=%.2fms raio=%.0f puladas/s=%d total=%d native=%s calls=%d",
                 enabled, tier, frameMsEwma, fps(), targetFrameMs, entityCullDistance,
                 CullStats.perSecond(5), CULLED_ENTITIES.get(),
                 NativeLib.available() ? "yes" : "no", Kernels.nativeCalls());
