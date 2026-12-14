@@ -5,13 +5,11 @@ import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.rustboost.nativebridge.Kernels;
 import com.rustboost.nativebridge.NativeLib;
-import com.rustboost.opt.CullStats;
 import com.rustboost.opt.Measure;
 import com.rustboost.opt.MemoryGovernor;
 import com.rustboost.opt.ParticleBudget;
 import com.rustboost.opt.Profiles;
 import com.rustboost.opt.Tuning;
-import com.rustboost.opt.ViewBudget;
 import com.rustboost.opt.TuningConfig;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -67,34 +65,23 @@ public final class RustBoostCommand {
 
     private static int status(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
-        source.sendSuccess(() -> Component.literal("[RustBoost] " + Tuning.statusLine()), false);
-        source.sendSuccess(() -> Component.literal(
-                "[RustBoost] native=" + NativeLib.describe()
-                        + " nativeCalls=" + Kernels.nativeCalls()
-                        + " javaCalls=" + Kernels.fallbackCalls()
-                        + String.format(Locale.ROOT, " tick=%.2fms tier=%d", Tuning.tickMsEwma(), Tuning.tier())), false);
+        MemoryGovernor.tick();
+        for (Component line : Panel.dashboard()) {
+            source.sendSuccess(() -> line, false);
+        }
         return 1;
     }
 
     /** Live counters. Use it before and after a culling toggle to see the difference. */
     private static int stats(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
-        source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-                "[RustBoost] puladas/s: 1s=%d 5s=%d 30s=%d | total=%d",
-                CullStats.perSecond(1), CullStats.perSecond(5), CullStats.perSecond(30),
-                Tuning.culledEntities())), false);
-        source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-                "[RustBoost] %.1f fps, %.2f ms/frame, %.2f ms/tick | culling=%s raio=%.0f tier=%d",
-                Tuning.fps(), Tuning.frameMsEwma(), Tuning.tickMsEwma(),
-                Tuning.isEnabled() ? "on" : "off", Tuning.entityCullDistance(), Tuning.tier())), false);
+        for (Component line : Panel.statsPanel()) {
+            source.sendSuccess(() -> line, false);
+        }
         if (Measure.isRunning()) {
             source.sendSuccess(() -> Component.literal("[RustBoost] " + Measure.progress()), false);
         }
         source.sendSuccess(() -> Component.literal("[RustBoost] " + MemoryGovernor.statusLine()), false);
-        source.sendSuccess(() -> Component.literal("[RustBoost] " + ViewBudget.statusLine()
-                + " | " + ParticleBudget.statusLine()), false);
-        source.sendSuccess(() -> Component.literal("[RustBoost] " + Profiles.statusLine()), false);
-        source.sendSuccess(() -> Component.literal("[RustBoost] ultima medicao: " + Measure.lastResult()), false);
         return 1;
     }
 
@@ -171,11 +158,9 @@ public final class RustBoostCommand {
     private static int memory(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
         MemoryGovernor.tick();
-        source.sendSuccess(() -> Component.literal("[RustBoost] " + MemoryGovernor.statusLine()), false);
-        source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-                "[RustBoost] limite alto=%.0f%% critico=%.0f%% | /rustboost memory off devolve a distancia %d",
-                MemoryGovernor.highThreshold() * 100.0, MemoryGovernor.criticalThreshold() * 100.0,
-                MemoryGovernor.baseDistance())), false);
+        for (Component line : Panel.memoryPanel()) {
+            source.sendSuccess(() -> line, false);
+        }
         return 1;
     }
 
