@@ -51,7 +51,7 @@ public final class TuningConfig {
         double memoryCritical = parseDouble(props.getProperty("memoryCritical"), 0.90);
         int baseViewDistance = (int) parseDouble(props.getProperty("baseViewDistance"), 0.0);
         MemoryGovernor.applyConfig(memoryControl, minViewDistance, memoryHigh, memoryCritical, baseViewDistance);
-        boolean gcPauseControl = Boolean.parseBoolean(props.getProperty("gcPauseControl", "true"));
+        boolean gcPauseControl = Boolean.parseBoolean(props.getProperty("gcPauseControl", "false"));
         double gcPauseTargetMs = parseDouble(props.getProperty("gcPauseTargetMs"), 200.0);
         GcPauseMonitor.configure(gcPauseControl, gcPauseTargetMs);
 
@@ -79,8 +79,8 @@ public final class TuningConfig {
         props.setProperty("memoryHigh", String.format("%.2f", MemoryGovernor.highThreshold()));
         props.setProperty("memoryCritical", String.format("%.2f", MemoryGovernor.criticalThreshold()));
         props.setProperty("baseViewDistance", Integer.toString(MemoryGovernor.baseDistance()));
-        props.setProperty("gcPauseControl", Boolean.toString(true));
-        props.setProperty("gcPauseTargetMs", String.format("%.0f", 200.0));
+        props.setProperty("gcPauseControl", Boolean.toString(GcPauseMonitor.isEnabled()));
+        props.setProperty("gcPauseTargetMs", String.format("%.0f", GcPauseMonitor.targetMs()));
         props.setProperty("profile", Profiles.configName());
         props.setProperty("fpsControl", Boolean.toString(ViewBudget.isEnabled()));
         props.setProperty("fpsBaseDistance", Integer.toString(ViewBudget.base()));

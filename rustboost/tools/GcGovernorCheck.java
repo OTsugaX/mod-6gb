@@ -37,6 +37,53 @@ public final class GcGovernorCheck {
               GcPauseMonitor.classify(200, 100, 200, MemoryGovernor.Level.MEDIUM)
                   == MemoryGovernor.Level.MEDIUM);
 
+        // C1 latch: CRITICAL must decay after the evidence grace, not stick.
+        long now = 100_000_000_000L;
+        check("CRITICAL decays to HIGH after grace with no evidence",
+              GcPauseMonitor.decay(now, now - 16_000_000_000L, MemoryGovernor.Level.CRITICAL, 15_000_000_000L)
+                  == MemoryGovernor.Level.HIGH);
+        check("CRITICAL holds inside the grace window",
+              GcPauseMonitor.decay(now, now - 5_000_000_000L, MemoryGovernor.Level.CRITICAL, 15_000_000_000L)
+                  == MemoryGovernor.Level.CRITICAL);
+        check("HIGH decays to CALM after grace",
+              GcPauseMonitor.decay(now, now - 16_000_000_000L, MemoryGovernor.Level.HIGH, 15_000_000_000L)
+                  == MemoryGovernor.Level.CALM);
+        check("MEDIUM is untouched by decay",
+              GcPauseMonitor.decay(now, now - 99_000_000_000L, MemoryGovernor.Level.MEDIUM, 15_000_000_000L)
+                  == MemoryGovernor.Level.MEDIUM);
+
+        // I3: real-world bean name tables (probed on JDK 21).
+        check("G1 Young Generation is young",
+              GcPauseMonitor.isYoungBean("G1 Young Generation"));
+        check("PS Scavenge is young",
+              GcPauseMonitor.isYoungBean("PS Scavenge"));
+        check("Copy is young",
+              GcPauseMonitor.isYoungBean("Copy"));
+        check("ParNew is young",
+              GcPauseMonitor.isYoungBean("ParNew"));
+        check("G1 Old Generation is old",
+              GcPauseMonitor.isOldBean("G1 Old Generation"));
+        check("PS MarkSweep is old",
+              GcPauseMonitor.isOldBean("PS MarkSweep"));
+        check("MarkSweepCompact is old",
+              GcPauseMonitor.isOldBean("MarkSweepCompact"));
+        check("ConcurrentMarkSweep is old",
+              GcPauseMonitor.isOldBean("ConcurrentMarkSweep"));
+        check("G1 Concurrent GC is concurrent (excluded from pauses)",
+              GcPauseMonitor.isConcurrentBean("G1 Concurrent GC"));
+        check("ZGC Pauses is unknown (excluded, v0.1 behavior)",
+              !GcPauseMonitor.isYoungBean("ZGC Pauses") && !GcPauseMonitor.isOldBean("ZGC Pauses"));
+
+        // I2: live values must round-trip for the config save.
+        GcPauseMonitor.configure(false, 500.0);
+        check("configure(false,500) round-trips enabled",
+              !GcPauseMonitor.isEnabled());
+        check("configure(false,500) round-trips target",
+              GcPauseMonitor.targetMs() == 500.0);
+        GcPauseMonitor.configure(true, 200.0);
+        check("configure(true,200) round-trips back",
+              GcPauseMonitor.isEnabled() && GcPauseMonitor.targetMs() == 200.0);
+
         System.out.println(failures == 0 ? "PASS: gc governor logic"
                                          : "FAIL: " + failures);
         System.exit(failures == 0 ? 0 : 1);
