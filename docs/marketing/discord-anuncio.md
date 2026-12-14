@@ -24,9 +24,25 @@ Seu modpack de centenas de mods, num PC de 8 GB. Você entra numa briga com 10 m
 
 🤝 Feito para trabalhar em cima de Sodium, ModernFix e FerriteCore. Eles aceleram o desenho; o Janitor governa o resto.
 
-🟢 Open source (MIT), código e benchmarks no repositório.
+🟢 Open source (MIT). Código, benchmarks e site: no lançamento.
 
 **Coming soon.** Sem data: entra quando as provas fecharem.
+
+---
+# 🌐 Mensagem de estreia do site (post leve, junto com o link)
+
+🌐 O zelador ganhou casa!
+
+O preview do site do **The Janitor** está no ar: painel do jogo ao vivo, números do banco de testes (24 → 78 fps no combate), as perguntas que você ia fazer no FAQ e o roadmap completo — com spoilers da parte que ninguém viu ainda.
+
+🧹 It cleans what you can't see.
+👉 https://otsugax.github.io/the-janitor-site/
+
+*Open source (MIT) · Em breve no Modrinth e no CurseForge*
+
+**Versão ultra-curta** (para reagir/comentar no post principal):
+
+🌐 Site de preview no ar: painel ao vivo, bench e os spoilers do futuro → https://otsugax.github.io/the-janitor-site/
 
 ---
 *Versão EN (para canais globais):*
@@ -50,6 +66,6 @@ Your 500-mod pack on an 8 GB PC. Ten zombies in and your FPS drops to 24. You qu
 
 🤝 Built to run on top of Sodium, ModernFix and FerriteCore. They speed up the drawing; the Janitor governs the rest.
 
-🟢 Open source (MIT), code and benchmarks in the repo.
+🟢 Open source (MIT). Code, benchmarks and site: at launch.
 
 **Coming soon.** No date: it ships when the proofs close.
