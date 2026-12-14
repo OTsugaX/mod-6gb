@@ -140,7 +140,35 @@ git add -A && git commit -m "v0.2.0: rebrand The Janitor + marketing description
 
 ---
 
-### Task 5: Deploy to bench + update protocol docs
+### Task 6: Painel de chat legível (v0.2.2)
+
+**Files:**
+- Create: `src/main/java/com/rustboost/command/Panel.java` (helper: cores ChatFormatting, semáforos por limiar — tick <10ms verde/<25 amarelo, heap idem)
+- Modify: `src/main/java/com/rustboost/command/RustBoostCommand.java` (status/memory/stats usam o painel)
+
+**Layout aprovado pelo dono (sem parênteses):**
+```
+═════════ 🧹 The Janitor v0.2.1 ═════════
+  🟢 LIGADO · Motor Rust: ATIVO
+  🎮  CLIENTE
+    FPS 60 · frame 16.7ms
+    Raio de varredura: 96 blocos
+    Entidades limpas: 0
+  🖥️  MUNDO
+    Tick: 2.4ms de 50ms 🟢
+    Distância de render: 8 chunks
+  🧠  MEMÓRIA
+    Heap: 4.7 de 10.0 GB 🟢 CALMA
+    GC: 0ms/s · pior pausa: 0ms
+════════════════════════════════════════
+```
+- Emojis do layout viram ícones de chat seguros (✔ ▪ ⚠) se o emoji não renderizar
+- Resolve o minor M4 (PT/EN misturado)
+- [ ] Implementar → build → deploy → commit `v0.2.2: painel de chat legível`
+
+---
+
+
 
 **Files:**
 - Modify: `docs/sessao-2-rustboost.md` (append v0.2.0 test plan)
