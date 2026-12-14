@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Janitor — otimizador ao vivo para NeoForge 1.21.1</title>
+<meta name="description" content="O The Janitor observa seu jogo em tempo real e corta o que ninguém está olhando: entidades, partículas, chunks. Feito para PCs de 4 a 8 GB rodarem modpacks pesados. Open source, MIT.">
+<style>
+:root{
+  --bg:#0b0f14; --bg2:#16202e; --panel:#0d1117; --line:rgba(74,222,128,.35);
+  --green:#4ade80; --orange:#f59e0b; --cyan:#22d3ee; --txt:#e6edf3; --mut:#8b949e;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:linear-gradient(160deg,#16202e 0%,#0b0f14 60%,#101a14 100%);color:var(--txt);font-family:'JetBrains Mono','Cascadia Code',Consolas,'Courier New',monospace;line-height:1.6;overflow-x:hidden}
+a{color:var(--green);text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+/* NAV */
+nav{position:sticky;top:0;z-index:9;background:rgba(11,15,20,.85);backdrop-filter:blur(8px);border-bottom:1px solid rgba(74,222,128,.2)}
+nav .in{max-width:1100px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:22px}
+nav .brand{font-weight:800;color:var(--orange);letter-spacing:2px;font-size:17px}
+nav .brand b{color:var(--green)}
+nav a.l{color:var(--mut);font-size:14px}
+nav a.l:hover{color:var(--green)}
+nav .cta{margin-left:auto;border:2px solid var(--green);border-radius:10px;padding:7px 16px;color:var(--green);font-size:14px;letter-spacing:1px}
+/* HERO */
+header{padding:90px 0 70px;text-align:center}
+.eyebrow{font-size:15px;letter-spacing:6px;color:var(--green)}
+h1{font-size:clamp(44px,8vw,92px);letter-spacing:6px;color:var(--orange);margin:18px 0 10px;font-weight:800}
+h1 .dot{color:var(--green)}
+.tag{font-size:clamp(18px,3vw,28px);color:var(--txt)}
+.badges{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.badge{border:2px solid var(--green);border-radius:10px;padding:8px 18px;color:var(--green);font-size:14px;letter-spacing:2px}
+.ctas{margin-top:34px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn{padding:14px 28px;border-radius:12px;font-size:16px;letter-spacing:1px;border:2px solid var(--green)}
+.btn.solid{background:var(--green);color:#0b0f14;font-weight:700}
+.btn.ghost{color:var(--green)}
+/* PANEL HERO ART */
+.panel{max-width:640px;margin:54px auto 0;border:3px solid rgba(74,222,128,.35);border-radius:22px;padding:26px 30px;background:rgba(13,17,23,.78);text-align:left;box-shadow:0 0 60px rgba(74,222,128,.08)}
+.panel .ph{color:var(--orange);font-weight:800;letter-spacing:3px}
+.panel .row{display:flex;align-items:center;gap:14px;margin-top:14px;font-size:15px}
+.bar{flex:0 0 220px;height:16px;border-radius:4px;background:#1c2530;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:4px;animation:fill 1.6s ease-out forwards}
+@keyframes fill{from{width:0}}
+.panel .lbl{color:var(--mut)}
+.panel .st{color:var(--green)}
+.sec-h{font-size:13px;letter-spacing:4px;color:var(--cyan);margin-bottom:10px}
+/* SECTIONS */
+section{padding:70px 0}
+section h2{font-size:clamp(26px,4vw,38px);color:var(--orange);margin-bottom:8px}
+section .lead{color:var(--mut);max-width:760px;margin-bottom:36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{border:2px solid rgba(74,222,128,.35);border-radius:16px;padding:24px;background:rgba(13,17,23,.72)}
+.card .ico{color:var(--cyan);font-size:20px;margin-bottom:8px}
+.card .t{font-weight:700;margin-bottom:6px}
+.card .d{color:var(--mut);font-size:15px}
+/* BENCH */
+.bench{border:3px solid rgba(74,222,128,.35);border-radius:22px;padding:36px;background:rgba(13,17,23,.72);margin-top:20px}
+.big{display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+.big .from{font-size:56px;color:var(--mut);text-decoration:line-through}
+.big .arrow{font-size:44px;color:var(--cyan)}
+.big .to{font-size:84px;color:var(--green);font-weight:800}
+.big .cap{color:var(--mut);font-size:15px;margin-top:6px}
+table{width:100%;border-collapse:collapse;margin-top:28px;font-size:15px}
+td,th{padding:10px 12px;border-bottom:1px solid rgba(139,148,158,.25);text-align:left}
+th{color:var(--green)}
+.ok{color:var(--green)}
+/* FAQ */
+details{border:2px solid rgba(74,222,128,.3);border-radius:12px;padding:16px 20px;margin-bottom:12px;background:rgba(13,17,23,.72)}
+summary{cursor:pointer;font-weight:700;color:var(--txt)}
+details p{color:var(--mut);margin-top:10px;font-size:15px}
+/* ROADMAP */
+.roadmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-top:24px}
+.rm{border:2px solid rgba(74,222,128,.35);border-radius:14px;padding:18px;background:rgba(13,17,23,.72)}
+.rm .v{font-size:22px;font-weight:800}
+.rm .v.g{color:var(--green)} .rm .v.c{color:var(--cyan)} .rm .v.o{color:var(--orange)}
+.rm .tt{font-size:14px;margin:4px 0 12px}
+.rm ul{list-style:none}
+.rm li{font-size:14px;color:var(--mut);padding-left:16px;position:relative;margin-bottom:6px}
+.rm li::before{content:"▪";color:var(--green);position:absolute;left:0}
+.rm .stt{font-size:12px;letter-spacing:2px;margin-top:10px}
+.rm.hot{border-color:var(--green)}
+/* FOOTER */
+footer{border-top:1px solid rgba(74,222,128,.2);padding:40px 0;text-align:center;color:var(--mut);font-size:14px}
+footer .fin{color:var(--orange);letter-spacing:2px;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<nav><div class="in">
+  <div class="brand">✦ THE <b>JANITOR</b></div>
+  <a class="l" href="#como">Como funciona</a>
+  <a class="l" href="#bench">Bench</a>
+  <a class="l" href="#faq">FAQ</a>
+  <a class="l" href="#roadmap">Roadmap</a>
+  <a class="cta" href="#em-breve">Em breve</a>
+</div></nav>
+
+<header class="wrap">
+  <div class="eyebrow">OTIMIZADOR AO VIVO · NEOFORGE 1.21.1</div>
+  <h1>THE JANITOR<span class="dot">.</span></h1>
+  <div class="tag">It cleans what you can't see.</div>
+  <div class="badges">
+    <span class="badge">MODRINTH</span>
+    <span class="badge">CURSEFORGE</span>
+    <span class="badge">OPEN SOURCE · MIT</span>
+  </div>
+  <div class="ctas">
+    <a class="btn solid" href="#em-breve">Avisem-me no lançamento</a>
+    <a class="btn ghost" href="#bench">Ver os números</a>
+  </div>
+
+  <div class="panel">
+    <div class="ph">✦ THE JANITOR v0.2.1</div>
+    <div class="row" style="margin-top:10px"><span class="st">● LIGADO</span><span class="lbl">· Motor Rust: <b style="color:var(--green)">ATIVO</b></span></div>
+    <div class="sec-h" style="margin-top:20px">◆ CLIENTE</div>
+    <div class="row"><span class="bar"><i style="width:100%"></i></span><span><b>FPS 60/60</b> · 16.7ms</span></div>
+    <div class="row"><span class="lbl">Raio de varredura: 96 blocos · limpas: <b id="cull">0</b> entidades</span></div>
+    <div class="sec-h" style="margin-top:16px">◆ MUNDO</div>
+    <div class="row"><span class="bar"><i style="width:6%;animation-duration:2.2s"></i></span><span>Tick <b>2.4ms</b> de 50ms <span class="st">🟢</span></span></div>
+    <div class="sec-h" style="margin-top:16px">◆ MEMÓRIA</div>
+    <div class="row"><span class="bar"><i style="width:47%"></i></span><span>Heap <b>4.7/10 GB</b> · <span class="st">CALMA</span></span></div>
+    <div class="row"><span class="lbl">GC 0ms/s · pior pausa recente: 0ms</span></div>
+  </div>
+</header>
+
+<section id="como" class="wrap">
+  <h2>O jogo aperta. O Janitor decide o que cortar.</h2>
+  <p class="lead">A cada segundo ele mede frame time, tick do servidor e pressão de memória — e ajusta o que você não está olhando. Quando o jogo folga, devolve tudo. Sem piscadas, sem config complicada, sem tirar o que importa.</p>
+  <div class="grid">
+    <div class="card"><div class="ico">◈ 1 · MEDE</div><div class="t">Frame, tick, heap, GC</div><div class="d">Cada segundo: frame time real (não FPS de vitrine), tick do servidor, pressão de heap e pausas de coleta de lixo.</div></div>
+    <div class="card"><div class="ico">◈ 2 · DECIDE</div><div class="t">Governors com histerese</div><div class="d">Frame apertado? O raio de varredura encolhe. RAM no limite? A distância de render recua antes do engasgo. Folga? Devolve, devagar.</div></div>
+    <div class="card"><div class="ico">◈ 3 · CORTA</div><div class="t">Só o que ninguém vê</div><div class="d">Entidades fora do raio param de ser desenhadas. Partículas em excesso são descartadas com contador honesto. Mobs nomeados e brilhando nunca são tocados.</div></div>
+    <div class="card"><div class="ico">⚙ RUST</div><div class="t">Matemática em lote</div><div class="d">Os cálculos quentes rodam em Rust nativo, uma chamada por frame. Sem biblioteca? O gêmeo Java assume e nada quebra.</div></div>
+  </div>
+</section>
+
+<section id="bench" class="wrap">
+  <h2>Números do banco de testes</h2>
+  <p class="lead">Modpack de ~330 mods (NeoForge 1.21.1) · i5-6300U, 8 GB de RAM, Intel HD 520 · sessões de 30 min com profiler e log de GC. Método e dados completos no repositório.</p>
+  <div class="bench">
+    <div class="big">
+      <div><div class="from">24 FPS</div><div class="cap">combate, sem o mod</div></div>
+      <div class="arrow">→</div>
+      <div><div class="to">78 FPS</div><div class="cap">combate, com o mod</div></div>
+    </div>
+    <table>
+      <tr><th>Métrica</th><th>Sem o mod</th><th>Com o mod</th></tr>
+      <tr><td>FPS em combate (10 mobs)</td><td>24 (oscilando)</td><td class="ok">63–78 estáveis</td></tr>
+      <tr><td>Heap do servidor</td><td>90% de pressão</td><td class="ok">36–47% (CALMA)</td></tr>
+      <tr><td>Pior pausa de GC</td><td>475 ms</td><td class="ok">324 ms (alvo v0.3: ≤300)</td></tr>
+      <tr><td>Tick do servidor</td><td>—</td><td class="ok">2–3 ms de 50 ms</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="faq" class="wrap">
+  <h2>Perguntas que você já está pensando</h2>
+  <p class="lead">Respondidas antes de você perguntar.</p>
+  <details open><summary>"Outro mod de FPS?"</summary><p>Sodium e Embeddium aceleram o desenho. O Janitor governa o jogo: mede, decide e corta o que não precisa existir na sua tela agora. Juntos, cada um cuida do seu turno.</p></details>
+  <details><summary>"Rust dentro de um mod Java? Sério?"</summary><p>Sério — o próprio Minecraft roda sobre código nativo (LWJGL é JNI). O Rust acelera a matemática pesada; o resto é Java. Sem a biblioteca nativa, o fallback Java entrega as mesmas funções. Nada quebra.</p></details>
+  <details><summary>"Funciona no meu sistema operacional?"</summary><p>A v0.5 traz o acelerador nativo para Linux; em outros sistemas o mod roda com o núcleo Java (mesmos recursos, sem o turbo). Multiplataforma está no roadmap.</p></details>
+  <details><summary>"Vai quebrar minhas máquinas e farms?"</summary><p>As features de tick dormem só com validação por modo sombra: o mod prova por uma hora de jogo que não mudou nada antes de otimizar de verdade. E são opt-in na config.</p></details>
+  <details><summary>"E se der erro?"</summary><p>Todo gancho tem kill-switch e circuit breaker: após falhas repetidas, a feature se desliga sozinha na sessão e o jogo segue como vanilla.</p></details>
+  <details><summary>"Cria RAM do nada?"</summary><p>Nenhuma otimização cria RAM. O Janitor gerencia a que existe: menos chunks carregados, menos entidades desenhadas, menos partículas — nos momentos em que você não está olhando.</p></details>
+</section>
+
+<section id="roadmap" class="wrap">
+  <h2>Roadmap</h2>
+  <p class="lead">Cada versão entra com número antes/depois. Sem número, não entra.</p>
+  <div class="roadmap">
+    <div class="rm hot"><div class="v g">v0.2.1</div><div class="tt">O núcleo vivo</div>
+      <ul><li>Culling dinâmico por frame time</li><li>Governador de memória GC-aware</li><li>Orçamento de partículas</li><li>Perfis leve/médio/pesado/auto</li></ul>
+      <div class="stt ok">■ AGORA · NO BENCH</div></div>
+    <div class="rm"><div class="v c">v0.2.2</div><div class="tt">Painel + telemetria</div>
+      <ul><li>Painel de chat com barras</li><li>Logger automático de FPS (CSV)</li><li>Bench A/B com bot player</li></ul>
+      <div class="stt" style="color:var(--cyan)">■ EM BREVE</div></div>
+    <div class="rm"><div class="v" style="color:var(--mut)">v0.3</div><div class="tt">Máquinas que dormem</div>
+      <ul><li>Sono de block entities com modo sombra</li><li>Pressão do S.O.: /proc, threads, térmica</li><li>Caça à memória fria (medir primeiro)</li></ul>
+      <div class="stt" style="color:var(--mut)">■ PROVA DE 1H SEM DIVERGÊNCIA</div></div>
+    <div class="rm"><div class="v" style="color:var(--mut)">v0.4</div><div class="tt">Feio rápido</div>
+      <ul><li>Opacificação por distância (folhas/vidro)</li><li>Flow field em Rust para hordas</li><li>Acelerador nativo Windows/macOS</li></ul>
+      <div class="stt" style="color:var(--mut)">■ COM PROVAS</div></div>
+    <div class="rm"><div class="v o">v0.5 🚀</div><div class="tt">Lançamento</div>
+      <ul><li>Modrinth + CurseForge</li><li>Repositório público + docs completas</li><li>Benchmarks públicos por versão</li></ul>
+      <div class="stt" style="color:var(--orange)">■ ALVO</div></div>
+  </div>
+</section>
+
+<section id="em-breve" class="wrap" style="text-align:center;padding-bottom:90px">
+  <h2>Em breve</h2>
+  <p class="lead" style="margin:12px auto 30px">Sem data prometida — quando as provas fecharem. É a mesma régua que escreveu os números acima.</p>
+  <div class="ctas">
+    <a class="btn solid" href="#bench">Rever os números</a>
+    <a class="btn ghost" href="#roadmap">Roadmap até a v0.5</a>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <div class="fin">THE JANITOR · It cleans what you can't see.</div>
+  Open source (MIT) · NeoForge 1.21.1 · Feito para o PC que você tem, não o que os influencers têm.
+</div></footer>
+
+<script>
+// contador de entidades limpas sobe sozinho (teaser de vida no painel)
+let c=0;const el=document.getElementById('cull');
+const t=setInterval(()=>{c=Math.min(127,c+Math.floor(Math.random()*23));el.textContent=c;if(c>=127)clearInterval(t)},700);
+</script>
+</body>
+</html>
