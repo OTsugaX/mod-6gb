@@ -25,7 +25,8 @@ public final class OsPressureCheck {
         check("meminfo empty -> -1", OsPressure.parseMemAvailableKb("") == -1.0);
 
         // Level from the friend's calibration: mem >=5/15/30 => 1/2/3, cpu >=40/60/80 => 1/2/3, combined by max.
-        check("calm stays 0", OsPressure.levelFrom(2.0, 10.0) == 0);
+        check("mem 10 com cpu calma -> level 1 (calibracao 5/15/30)", OsPressure.levelFrom(2.0, 10.0) == 1);
+        check("calm real (cpu 2, mem 3) stays 0", OsPressure.levelFrom(2.0, 3.0) == 0);
         check("cpu 50 -> level 1", OsPressure.levelFrom(50.0, 10.0) == 1);
         check("cpu 70 -> level 2", OsPressure.levelFrom(70.0, 10.0) == 2);
         check("mem 20 with calm cpu -> level 2", OsPressure.levelFrom(10.0, 20.0) == 2);
