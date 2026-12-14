@@ -124,5 +124,9 @@ public final class ClientGovernor {
         applyProfile();
         ViewBudget.tick(seconds, Tuning.frameMsEwma(), Tuning.targetFrameMs());
         applyDistance();
+        Telemetry.onSecond(Tuning.fps(), Tuning.frameMsEwma(), Tuning.tickMsEwma(),
+                Tuning.entityCullDistance(), Tuning.culledEntities(),
+                MemoryGovernor.usedBytes(), MemoryGovernor.maxBytes(),
+                GcPauseMonitor.rateMsPerSec(), GcPauseMonitor.maxRecentPauseMs());
     }
 }

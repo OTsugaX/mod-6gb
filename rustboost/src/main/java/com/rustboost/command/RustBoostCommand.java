@@ -87,9 +87,9 @@ public final class RustBoostCommand {
 
     private static int profile(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
-        source.sendSuccess(() -> Component.literal("[RustBoost] " + Profiles.statusLine()), false);
-        source.sendSuccess(() -> Component.literal(
-                "[RustBoost] use /rustboost perfil leve | medio | pesado | auto"), false);
+        for (Component line : Panel.perfilPanel()) {
+            source.sendSuccess(() -> line, false);
+        }
         return 1;
     }
 
@@ -103,9 +103,11 @@ public final class RustBoostCommand {
             return 0;
         }
         sourceMessage(source, "perfil " + now.name() + " selecionado" + (before == now ? " (ja era o atual)" : ""));
-        source.sendSuccess(() -> Component.literal("[RustBoost] " + Profiles.statusLine()), false);
+        for (Component line : Panel.perfilPanel()) {
+            source.sendSuccess(() -> line, false);
+        }
         source.sendSuccess(() -> Component.literal(
-                "[RustBoost] aplica no proximo segundo. Reverter: /rustboost perfil pesado ou ajuste manual em Opcoes."), false);
+                "  Aplica no proximo segundo. Reverter: /rustboost perfil pesado"), false);
         return 1;
     }
 
@@ -128,21 +130,21 @@ public final class RustBoostCommand {
             }
         }
         String list = found.length() == 0 ? "nenhum" : found.toString();
-        source.sendSuccess(() -> Component.literal("[RustBoost] motores de render instalados: " + list), false);
-        source.sendSuccess(() -> Component.literal(
-                "[RustBoost] o RustBoost nao troca o motor. Ele reduz o que o motor desenha: entidades longe, distancia, particulas."), false);
+        for (Component line : Panel.motorPanel(list)) {
+            source.sendSuccess(() -> line, false);
+        }
         if (found.length() == 0) {
             source.sendSuccess(() -> Component.literal(
-                    "[RustBoost] para trocar o motor, instale Embeddium (NeoForge 1.21.1) e os utilitarios ModernFix e FerriteCore."), false);
+                    "  Para trocar o motor, instale Embeddium (NeoForge 1.21.1) + ModernFix e FerriteCore."), false);
         }
         return 1;
     }
 
     private static int particles(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
-        source.sendSuccess(() -> Component.literal("[RustBoost] " + ParticleBudget.statusLine()), false);
-        source.sendSuccess(() -> Component.literal(
-                "[RustBoost] use /rustboost particulas on | off"), false);
+        for (Component line : Panel.particulasPanel()) {
+            source.sendSuccess(() -> line, false);
+        }
         return 1;
     }
 
@@ -150,7 +152,9 @@ public final class RustBoostCommand {
         CommandSourceStack source = ctx.getSource();
         ParticleBudget.setEnabled(value);
         sourceMessage(source, "limite de particulas " + (value ? "ligado" : "desligado"));
-        source.sendSuccess(() -> Component.literal("[RustBoost] " + ParticleBudget.statusLine()), false);
+        for (Component line : Panel.particulasPanel()) {
+            source.sendSuccess(() -> line, false);
+        }
         return 1;
     }
 
@@ -273,6 +277,6 @@ public final class RustBoostCommand {
     }
 
     private static void sourceMessage(CommandSourceStack source, String message) {
-        source.sendSuccess(() -> Component.literal("[RustBoost] " + message), true);
+        source.sendSuccess(() -> Panel.confirm(message), true);
     }
 }

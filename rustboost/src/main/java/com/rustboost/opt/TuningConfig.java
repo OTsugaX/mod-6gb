@@ -63,6 +63,9 @@ public final class TuningConfig {
         boolean particleControl = Boolean.parseBoolean(props.getProperty("particlesControl", "true"));
         int maxParticles = (int) parseDouble(props.getProperty("maxParticles"), 4000.0);
         ParticleBudget.applyConfig(particleControl, maxParticles);
+
+        boolean telemetry = Boolean.parseBoolean(props.getProperty("telemetry", "true"));
+        Telemetry.configure(telemetry);
     }
 
     public static void save() {
@@ -86,6 +89,7 @@ public final class TuningConfig {
         props.setProperty("fpsBaseDistance", Integer.toString(ViewBudget.base()));
         props.setProperty("particlesControl", Boolean.toString(ParticleBudget.isEnabled()));
         props.setProperty("maxParticles", Integer.toString(ParticleBudget.maxPerSecond()));
+        props.setProperty("telemetry", Boolean.toString(Telemetry.isEnabled()));
         try {
             Files.createDirectories(path.getParent());
             try (OutputStream out = Files.newOutputStream(path)) {

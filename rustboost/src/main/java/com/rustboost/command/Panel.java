@@ -176,6 +176,41 @@ public final class Panel {
         return out;
     }
 
+    /** Profile section, for /rustboost perfil. */
+    public static List<Component> perfilPanel() {
+        List<Component> out = new ArrayList<>();
+        out.add(section("PERFIL"));
+        out.add(line("", Component.literal(com.rustboost.opt.Profiles.statusLine()).withStyle(ChatFormatting.WHITE)));
+        out.add(line("", Component.literal("Opções: leve · médio · pesado · auto")
+                .withStyle(ChatFormatting.GRAY)));
+        return out;
+    }
+
+    /** Particle budget section, for /rustboost particulas. */
+    public static List<Component> particulasPanel() {
+        List<Component> out = new ArrayList<>();
+        out.add(section("PARTÍCULAS"));
+        out.add(line("", Component.literal(com.rustboost.opt.ParticleBudget.statusLine())
+                .withStyle(ChatFormatting.WHITE)));
+        return out;
+    }
+
+    /** Render engine section, for /rustboost motor. */
+    public static List<Component> motorPanel(String engines) {
+        List<Component> out = new ArrayList<>();
+        out.add(section("MOTOR DE RENDER"));
+        out.add(line("", Component.literal(engines).withStyle(ChatFormatting.WHITE)));
+        out.add(line("", Component.literal("O mod não troca o motor — reduz o que ele desenha.")
+                .withStyle(ChatFormatting.GRAY)));
+        return out;
+    }
+
+    /** Green check confirmation line. */
+    public static Component confirm(String message) {
+        return Component.literal("  ✔ ").withStyle(ChatFormatting.GREEN)
+                .append(Component.literal(message).withStyle(ChatFormatting.WHITE));
+    }
+
     private static String levelName(MemoryGovernor.Level level) {
         return switch (level) {
             case CRITICAL -> "CRÍTICA";
