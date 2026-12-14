@@ -1,6 +1,12 @@
-# RustBoost
+# RustBoost — The Janitor
 
-Otimização ao vivo para **Minecraft 1.21.1 / NeoForge 21.1** com uma camada nativa em **Rust**.
+**Otimizador ao vivo para modpacks pesados** (NeoForge 1.21.1, Java 21, núcleo Rust).
+*It cleans what you can't see.* · *Otimize. Jogue. Sem travar.*
+
+Site: https://otsugax.github.io/the-janitor-site/
+
+**Colaboradores: começam por [`CONTRIBUTING.md`](CONTRIBUTING.md)** — mapa do projeto,
+roadmap até a 1.0, toolkit do time e fluxo de contribuição. Regras obrigatórias no [`AGENTS.md`](AGENTS.md).
 
 O mod mede o tempo de frame e o tempo de tick em execução, e move o raio de culling de entidades
 com um controlador escrito em Rust. A cada frame, o culling de entidades é calculado em lote
