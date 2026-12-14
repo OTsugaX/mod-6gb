@@ -140,31 +140,40 @@ git add -A && git commit -m "v0.2.0: rebrand The Janitor + marketing description
 
 ---
 
-### Task 6: Painel de chat legível (v0.2.2)
+### Task 6: Painel de chat legível (v0.2.2) — LAYOUT DO DONO (bars)
 
 **Files:**
-- Create: `src/main/java/com/rustboost/command/Panel.java` (helper: cores ChatFormatting, semáforos por limiar — tick <10ms verde/<25 amarelo, heap idem)
+- Create: `src/main/java/com/rustboost/command/Panel.java` (helper: cores, barras proporcionais, semáforos)
 - Modify: `src/main/java/com/rustboost/command/RustBoostCommand.java` (status/memory/stats usam o painel)
 
-**Layout aprovado pelo dono (sem parênteses):**
+**Layout aprovado (barras proporcionais — design do dono):**
 ```
-═════════ 🧹 The Janitor v0.2.1 ═════════
-  🟢 LIGADO · Motor Rust: ATIVO
-  🎮  CLIENTE
-    FPS 60 · frame 16.7ms
-    Raio de varredura: 96 blocos
-    Entidades limpas: 0
-  🖥️  MUNDO
-    Tick: 2.4ms de 50ms 🟢
-    Distância de render: 8 chunks
-  🧠  MEMÓRIA
-    Heap: 4.7 de 10.0 GB 🟢 CALMA
-    GC: 0ms/s · pior pausa: 0ms
-════════════════════════════════════════
+  ✦ THE JANITOR v0.2.1
+  ● LIGADO · Motor Rust ATIVO
+
+  ◆ CLIENTE
+  ████████████ FPS 60/60 · 16.7ms
+  Varredura 96 blocos
+  Limpas 0 entidades
+
+  ◆ MUNDO
+  ▍█████ Tick 2.4ms / 50ms
+  Render 8 chunks
+
+  ◆ MEMÓRIA
+  █████▌█████ Heap 4.7/10 GB · 47% CALMA
+  GC 0ms/s · pior pausa 0ms
 ```
-- Emojis do layout viram ícones de chat seguros (✔ ▪ ⚠) se o emoji não renderizar
-- Resolve o minor M4 (PT/EN misturado)
-- [ ] Implementar → build → deploy → commit `v0.2.2: painel de chat legível`
+
+**Regras das barras (proporcionais, verdes + cinza):**
+- FPS: preenchido = fps/alvo (cap no alvo)
+- Tick: preenchido = ms/tick ÷ 50ms (quase vazio = ótimo)
+- Heap: preenchido = uso/max heap
+- Cor da barra por limiar: verde <70%, amarelo 70-85%, vermelho >85%
+
+**Risco de render a testar primeiro no jogo:** ▮/█ podem não alinhar na fonte
+proporcional do chat MC — testar `█ ▌ ░ ▪` e fallback para `# -` se falhar.
+- [ ] Implementar → testar glifo no jogo → build → deploy → commit `v0.2.2: painel The Janitor`
 
 ---
 
