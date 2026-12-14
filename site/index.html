@@ -100,6 +100,7 @@ footer .fin{color:var(--orange);letter-spacing:2px;margin-bottom:8px}
   <div class="eyebrow">OTIMIZADOR AO VIVO · NEOFORGE 1.21.1</div>
   <h1>THE JANITOR<span class="dot">.</span></h1>
   <div class="tag">It cleans what you can't see.</div>
+  <div class="tag" style="color:var(--mut);font-size:clamp(15px,2.4vw,22px);margin-top:8px">OtimizE. Jogue. Sem travar.</div>
   <div class="badges">
     <span class="badge">MODRINTH</span>
     <span class="badge">CURSEFORGE</span>
@@ -161,8 +162,20 @@ footer .fin{color:var(--orange);letter-spacing:2px;margin-bottom:8px}
   <details><summary>"Rust dentro de um mod Java? Sério?"</summary><p>Sério — o próprio Minecraft roda sobre código nativo (LWJGL é JNI). O Rust acelera a matemática pesada; o resto é Java. Sem a biblioteca nativa, o fallback Java entrega as mesmas funções. Nada quebra.</p></details>
   <details><summary>"Funciona no meu sistema operacional?"</summary><p>A v0.5 traz o acelerador nativo para Linux; em outros sistemas o mod roda com o núcleo Java (mesmos recursos, sem o turbo). Multiplataforma está no roadmap.</p></details>
   <details><summary>"Vai quebrar minhas máquinas e farms?"</summary><p>As features de tick dormem só com validação por modo sombra: o mod prova por uma hora de jogo que não mudou nada antes de otimizar de verdade. E são opt-in na config.</p></details>
+  <details><summary>"Preciso configurar algo antes de jogar?"</summary><p>Não. Na primeira execução o The Janitor olha a RAM da sua máquina e sugere o perfil: leve, médio ou pesado — e se você escolher <b>auto</b>, ele troca sozinho conforme o jogo pede. O raio de varredura começa em 96 blocos, o valor padrão; os governadores ajustam o resto ao vivo.</p></details>
+  <details><summary>"Meus shaders e pacotes de textura continuam a funcionar?"</summary><p>Continuam. O mod não toca em texturas nem em shaders — só no código que decide o que é desenhado atrás deles. Shader pack, textura alterada, tudo segue do jeito que você configurou.</p></details>
+  <details><summary>"O que é o tal 'modo sombra'?"</summary><p>O portão de segurança das features mais delicadas: antes de uma otimização de tick virar padrão, ela roda em <b>modo sombra</b> — calcula o que teria feito, sem fazer nada, e compara. Uma hora de jogo real em modpacks pesados sem divergência é o critério para ela sair da sombra.</p></details>
   <details><summary>"E se der erro?"</summary><p>Todo gancho tem kill-switch e circuit breaker: após falhas repetidas, a feature se desliga sozinha na sessão e o jogo segue como vanilla.</p></details>
   <details><summary>"Cria RAM do nada?"</summary><p>Nenhuma otimização cria RAM. O Janitor gerencia a que existe: menos chunks carregados, menos entidades desenhadas, menos partículas — nos momentos em que você não está olhando.</p></details>
+</section>
+
+<section id="modpack" class="wrap">
+  <h2>Modpack de teste oficial</h2>
+  <p class="lead">Todas as funcionalidades do The Janitor foram testadas no <b>Infinity Legacy II — Single Player</b>: um modpack que combina tecnologia, RPG e exploração, projetado para entregar um desafio completo mesmo em máquinas modestas.</p>
+  <div class="grid">
+    <div class="card"><div class="ico">🎮 PRIMEIRO USUÁRIO</div><div class="t">Um jogador real, um PC real</div><div class="d">O primeiro usuário do The Janitor joga com i5-6300U, 8 GB de RAM e Intel HD 520 — a régua do projeto é a máquina que a maioria tem em casa.</div></div>
+    <div class="card"><div class="ico">📜 QUOTE</div><div class="t">"Mais FPS, menos engasgos"</div><div class="d">"Mais FPS, menos engasgos, e uma experiência melhor em qualquer máquina!" — o resumo que o próprio time assina embaixo.</div></div>
+  </div>
 </section>
 
 <section id="roadmap" class="wrap">
@@ -198,6 +211,7 @@ footer .fin{color:var(--orange);letter-spacing:2px;margin-bottom:8px}
 
 <footer><div class="wrap">
   <div class="fin">THE JANITOR · It cleans what you can't see.</div>
+  OtimizE. Jogue. Sem travar. · <b style="color:var(--txt)">Porque cada FPS importa.</b><br>
   Open source (MIT) · NeoForge 1.21.1 · Feito para o PC que você tem, não o que os influencers têm.
 </div></footer>
 
