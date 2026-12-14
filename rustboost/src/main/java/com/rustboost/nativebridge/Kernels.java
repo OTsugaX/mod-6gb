@@ -67,6 +67,28 @@ public final class Kernels {
         return javaNearestK(cx, cy, cz, maxSq, xs, ys, zs, n, k, out);
     }
 
+    /**
+     * Frustum cull for axis aligned boxes. {@code boxes} holds 6 floats per
+     * box (min/max xyz) and {@code planes} holds 4 floats per plane
+     * (a, b, c, d; inside when a*x+b*y+c*z+d &gt;= 0). Sets one bit per box
+     * inside all planes. Clears the mask first. Returns the number kept.
+     */
+    public static int frustumMask(float[] boxes, float[] planes, long[] mask) {
+        if (NativeLib.available()) {
+            try {
+                int kept = NativeLib.frustumMask(boxes, planes, mask);
+                if (kept >= 0) {
+                    NATIVE_CALLS.incrementAndGet();
+                    return kept;
+                }
+            } catch (Throwable ignored) {
+                // fall through to Java
+            }
+        }
+        FALLBACK_CALLS.incrementAndGet();
+        return javaFrustumMask(boxes, planes, mask);
+    }
+
     /** Moves a live threshold toward a target time, in a damped way. */
     public static double governor(double current, double observedMs, double targetMs,
                                   double lower, double upper, double maxStep) {
@@ -103,6 +125,33 @@ public final class Kernels {
                 mask[i >> 6] |= 1L << (i & 63);
                 kept++;
             }
+        }
+        return kept;
+    }
+
+    static int javaFrustumMask(float[] boxes, float[] planes, long[] mask) {
+        java.util.Arrays.fill(mask, 0L);
+        int boxCount = boxes.length / 6;
+        int capacity = mask.length * 64;
+        int threshold = Math.min(boxCount, capacity);
+        int planeCount = planes.length / 4;
+        int kept = 0;
+        outer:
+        for (int i = 0; i < threshold; i++) {
+            int b = i * 6;
+            for (int p = 0; p < planeCount; p++) {
+                int pl = p * 4;
+                // Pick the box corner that is most likely inside this plane.
+                float x = planes[pl] >= 0.0f ? boxes[b + 3] : boxes[b];
+                float y = planes[pl + 1] >= 0.0f ? boxes[b + 4] : boxes[b + 1];
+                float z = planes[pl + 2] >= 0.0f ? boxes[b + 5] : boxes[b + 2];
+                if (planes[pl] * x + planes[pl + 1] * y + planes[pl + 2] * z
+                        + planes[pl + 3] < 0.0f) {
+                    continue outer;
+                }
+            }
+            mask[i >> 6] |= 1L << (i & 63);
+            kept++;
         }
         return kept;
     }

@@ -48,6 +48,26 @@ public final class JniSmokeTest {
             failures++;
         }
 
+        // frustumMask: 6 floats per box (min/max xyz), 4 floats per plane
+        // (a,b,c,d; inside when a*x+b*y+c*z+d >= 0). Camera at origin, +z view.
+        float[] boxes = {
+                -1.0f, -1.0f, 2.0f, 1.0f, 1.0f, 4.0f,   // in front, inside
+                1.0f, -1.0f, -6.0f, 3.0f, 1.0f, -4.0f,  // behind the camera, culled
+                -0.5f, -0.5f, 1.0f, 0.5f, 0.5f, 2.0f,   // in front, inside
+        };
+        float[] planes = {
+                0.0f, 0.0f, 1.0f, -0.5f,
+                1.0f, 0.0f, 0.0f, 2.0f,
+                -1.0f, 0.0f, 0.0f, 2.0f,
+                0.0f, 1.0f, 0.0f, 2.0f,
+        };
+        long[] nativeFMask = new long[1];
+        long[] javaFMask = new long[1];
+        int nativeKeptF = NativeLib.frustumMask(boxes, planes, nativeFMask);
+        int javaKeptF = Kernels.javaFrustumMask(boxes, planes, javaFMask);
+        check("frustumMask count", nativeKeptF, javaKeptF);
+        check("frustumMask bits", nativeFMask[0], javaFMask[0]);
+
         System.out.println(failures == 0 ? "PASS: native and java kernels agree" : "FAIL: " + failures + " mismatch(es)");
         System.exit(failures == 0 ? 0 : 1);
     }

@@ -101,6 +101,8 @@ public final class NativeLib {
     static native int distMask(double cx, double cy, double cz, double maxSq,
                                double[] xs, double[] ys, double[] zs, int count, long[] mask);
 
+    static native int frustumMask(float[] boxes, float[] planes, long[] mask);
+
     static native int nearestK(double cx, double cy, double cz, double maxSq,
                                double[] xs, double[] ys, double[] zs, int count,
                                int k, int[] out);
