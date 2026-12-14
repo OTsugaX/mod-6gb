@@ -4,13 +4,6 @@
 
 ---
 
-## O problema que ninguém resolveu
-
-Você conhece o filme: 500+ mods, PC comum, e o jogo funciona — até você
-ligar uma base, entrar numa floresta ou dar de cara com cinco mobs. Os mods
-de renderização aceleram o desenho. Nenhum deles **observa o jogo em tempo
-real e decide o que cortar**. O The Janitor faz exatamente isso.
-
 ## O que ele é
 
 Um **otimizador ao vivo** para máquinas reais (2 a 4 núcleos, 4 a 8 GB de
@@ -32,9 +25,10 @@ pressão de memória — e ajusta o jogo conforme o que você está vendo:
 
 ## Composição, não competição
 
-O The Janitor **não substitui** Sodium/Embeddium, ModernFix ou FerriteCore —
-ele foi feito para trabalhar **em cima deles**, governando o que os
-otimizadores estáticos não veem: o momento a momento da sua sessão.
+O The Janitor foi feito para trabalhar **em cima de** Sodium/Embeddium,
+ModernFix e FerriteCore. Eles aceleram o desenho e a memória estática; o
+Janitor governa o momento a momento da sua sessão — o que os otimizadores
+estáticos não veem.
 
 ## Números do nosso banco de testes
 
@@ -48,16 +42,12 @@ modpack de ~330 mods (NeoForge 1.21.1), sessões de 30 min:
 *(medições próprias com profiler e log de GC; hardware e método documentados
 no repositório)*
 
-## O que ele NÃO faz
-
-- ❌ Não substitui Sodium/Embeddium — compõe com eles
-- ❌ Não cria RAM — nenhuma otimização cria; o Janitor gerencia a que existe
-- ❌ Não é milagre para 2 GB de RAM — o foco é 4 a 8 GB
-- ❌ Não mexe nas suas máquinas e farms — as features de tick dormem só com
-  validação por modo sombra (o mod prova por uma hora que não mudou nada
-  antes de otimizar de verdade) e são opt-in
-
 ## Perguntas que você já está pensando
+
+**"Outro mod de FPS?"**
+Sodium e Embeddium aceleram o desenho. O Janitor governa o jogo: mede, decide
+e corta o que não precisa existir na sua tela agora. Juntos, cada um cuida do
+seu turno.
 
 **"Rust dentro de um mod Java? Sério?"**
 Sério — e é o mesmo padrão do próprio Minecraft (LWJGL é código nativo via
@@ -65,18 +55,24 @@ JNI). O Rust acelera a matemática pesada; o resto é Java. Se a biblioteca
 nativa não carregar no seu sistema, o fallback Java entrega as mesmas
 funções. Nada quebra.
 
-**"Outro mod de FPS?"**
-Não. Sodium acelera o desenho. O Janitor **governa o jogo**: mede, decide e
-corta o que não precisa existir na sua tela agora.
-
 **"Funciona no meu sistema operacional?"**
 A v0.5 traz o acelerador nativo para Linux; em outros sistemas o mod roda
 com o núcleo Java (mesmos recursos, sem o turbo). Suporte nativo
 multiplataforma está no roadmap.
 
+**"Vai quebrar minhas máquinas e farms?"**
+As features de tick dormem só com validação por modo sombra: o mod prova por
+uma hora de jogo que não mudou nada antes de otimizar de verdade. E são
+opt-in na config.
+
 **"E se der erro?"**
 Todo gancho tem kill-switch e circuit breaker: após falhas repetidas a
 feature se desliga sozinha na sessão e o jogo segue como vanilla.
+
+**"Cria RAM do nada?"**
+Nenhuma otimização cria RAM. O Janitor gerencia a que existe: menos chunks
+carregados, menos entidades desenhadas, menos partículas — nos momentos em
+que você não está olhando.
 
 ## 🧹 Em breve
 
