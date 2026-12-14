@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16202e"/>
+      <stop offset="1" stop-color="#0b0f14"/>
+    </linearGradient>
+    <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4ade80" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#4ade80" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="handle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d97706"/>
+      <stop offset="1" stop-color="#92400e"/>
+    </linearGradient>
+    <linearGradient id="bristles" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#b45309"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="76" fill="url(#bg)"/>
+  <rect x="12" y="12" width="488" height="488" rx="70" fill="none" stroke="#4ade80" stroke-opacity="0.3" stroke-width="6"/>
+
+  <!-- glowing sweep arc -->
+  <path d="M 84 372 Q 256 458 428 372" fill="none" stroke="url(#sweep)" stroke-width="16" stroke-linecap="round" filter="url(#glow)"/>
+  <path d="M 116 344 Q 256 404 396 344" fill="none" stroke="url(#sweep)" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- dust sparkles -->
+  <g fill="#22d3ee" filter="url(#glow)">
+    <circle cx="104" cy="330" r="6"/>
+    <circle cx="140" cy="392" r="4" opacity="0.8"/>
+    <circle cx="256" cy="428" r="5" opacity="0.9"/>
+    <circle cx="376" cy="392" r="4" opacity="0.8"/>
+    <circle cx="408" cy="330" r="6"/>
+  </g>
+
+  <!-- broom -->
+  <g transform="rotate(40 256 250)">
+    <!-- handle -->
+    <rect x="247" y="58" width="18" height="212" rx="9" fill="url(#handle)"/>
+    <!-- ferrule -->
+    <rect x="238" y="262" width="36" height="24" rx="7" fill="#78350f"/>
+    <!-- bristle block: solid trapezoid -->
+    <path d="M 236 286 L 276 286 L 296 386 L 216 386 Z" fill="url(#bristles)"/>
+    <!-- bristle strands -->
+    <g stroke="#7c2d12" stroke-width="4" stroke-linecap="round" opacity="0.55">
+      <line x1="246" y1="290" x2="232" y2="382"/>
+      <line x1="258" y1="290" x2="252" y2="384"/>
+      <line x1="270" y1="290" x2="274" y2="384"/>
+      <line x1="282" y1="290" x2="294" y2="382"/>
+    </g>
+  </g>
+
+  <!-- zombie flying away: pixel-art Minecraft zombie, classic arms-forward pose -->
+  <g transform="translate(340 164) rotate(5 56 80) scale(0.90)">
+
+    <!-- soft cyan backlight for separation from the dark bg -->
+    <ellipse cx="8" cy="88" rx="56" ry="60" fill="#22d3ee" opacity="0.065" filter="url(#glow)"/>
+
+    <!-- speed lines (kept clear of the broom handle) -->
+    <g stroke="#4ade80" stroke-width="8" stroke-linecap="round" opacity="0.45">
+      <line x1="-14" y1="92" x2="-80" y2="92"/>
+      <line x1="-10" y1="124" x2="-64" y2="124"/>
+    </g>
+    <g stroke="#22d3ee" stroke-width="6" stroke-linecap="round" opacity="0.4">
+      <line x1="-30" y1="60" x2="-60" y2="60"/>
+      <line x1="-14" y1="156" x2="-58" y2="156"/>
+    </g>
+
+    <!-- dark silhouette outline (pixel-art separation) -->
+    <g fill="#0b0f14">
+      <rect x="-4" y="-4" width="62" height="62"/>
+      <rect x="4" y="50" width="48" height="66"/>
+      <rect x="38" y="48" width="82" height="28"/>
+      <rect x="36" y="76" width="88" height="28"/>
+      <rect x="4" y="106" width="26" height="38"/>
+      <rect x="0" y="136" width="26" height="24"/>
+      <rect x="26" y="106" width="26" height="52"/>
+    </g>
+
+    <!-- FAR ARM (behind body): teal sleeve + dark green forearm -->
+    <rect x="44" y="52" width="26" height="20" fill="#157f80"/>
+    <rect x="70" y="52" width="42" height="20" fill="#3d6119"/>
+    <rect x="104" y="52" width="8" height="20" fill="#2f4a14"/>
+
+    <!-- BACK LEG (trailing, stepped) -->
+    <rect x="8" y="110" width="18" height="30" fill="#2b2a52"/>
+    <rect x="4" y="140" width="18" height="16" fill="#242345"/>
+
+    <!-- TORSO: teal shirt -->
+    <rect x="8" y="54" width="40" height="56" fill="#26b5b5"/>
+    <rect x="40" y="54" width="8" height="56" fill="#1b8f90"/>
+    <rect x="8" y="104" width="40" height="6" fill="#1b8f90"/>
+    <rect x="8" y="54" width="30" height="6" fill="#3fd0cf" opacity="0.85"/>
+
+    <!-- NEAR ARM (in front): teal sleeve + green forearm, straight forward -->
+    <rect x="38" y="76" width="6" height="28" fill="#0b0f14"/>
+    <rect x="42" y="80" width="26" height="20" fill="#26b5b5"/>
+    <rect x="42" y="80" width="26" height="4" fill="#3fd0cf"/>
+    <rect x="68" y="80" width="46" height="20" fill="#4a7620"/>
+    <rect x="68" y="80" width="46" height="5" fill="#5d9029"/>
+    <rect x="112" y="80" width="8" height="20" fill="#3d6119"/>
+
+    <!-- FRONT LEG -->
+    <rect x="30" y="110" width="18" height="44" fill="#3b3a6b"/>
+    <rect x="30" y="148" width="18" height="6" fill="#2b2a52"/>
+
+    <!-- HEAD: green block, hair cap, shadowed back, black pixel eyes -->
+    <rect x="0" y="0" width="54" height="54" fill="#4a7620"/>
+    <rect x="0" y="0" width="54" height="14" fill="#2f4a14"/>
+    <rect x="0" y="14" width="8" height="40" fill="#3d6119"/>
+    <rect x="8" y="48" width="46" height="6" fill="#3d6119"/>
+    <rect x="12" y="24" width="13" height="13" fill="#10170a"/>
+    <rect x="31" y="24" width="13" height="13" fill="#10170a"/>
+    <rect x="25" y="39" width="6" height="5" fill="#3d6119"/>
+    <rect x="19" y="46" width="18" height="4" fill="#2a470f"/>
+  </g>
+</svg>

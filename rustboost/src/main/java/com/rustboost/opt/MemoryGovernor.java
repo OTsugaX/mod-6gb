@@ -56,6 +56,7 @@ public final class MemoryGovernor {
         }
         lastSampleNanos = now;
         sampleHeap();
+        GcPauseMonitor.sampleGate();
         retune(now);
     }
 
@@ -105,6 +106,12 @@ public final class MemoryGovernor {
             level = (level == Level.HIGH || level == Level.CRITICAL) ? Level.HIGH : Level.MEDIUM;
         } else {
             level = Level.CALM;
+        }
+
+        // GC-aware merge: a pause pressure level can raise, never lower.
+        MemoryGovernor.Level gcLevel = GcPauseMonitor.level();
+        if (gcLevel != null && gcLevel.ordinal() > level.ordinal()) {
+            level = gcLevel;
         }
 
         int base = baseDistance;
@@ -226,8 +233,9 @@ public final class MemoryGovernor {
         double committedMb = committedBytes / 1024.0 / 1024.0;
         double maxMb = maxBytes / 1024.0 / 1024.0;
         return String.format(Locale.ROOT,
-                "heap=%.0f/%.0f/%.0f MB pressao=%.0f%% nivel=%s controle=%s distancia=%d->%d (min %d) gcDrops=%d",
+                "heap=%.0f/%.0f/%.0f MB pressao=%.0f%% nivel=%s controle=%s distancia=%d->%d (min %d) gcDrops=%d gcRate=%.0fms/s gcMax=%.0fms",
                 usedMb, committedMb, maxMb, usage * 100.0, level,
-                enabled ? "on" : "off", baseDistance, targetDistance, minDistance, gcDrops);
+                enabled ? "on" : "off", baseDistance, targetDistance, minDistance, gcDrops,
+                GcPauseMonitor.rateMsPerSec(), GcPauseMonitor.maxRecentPauseMs());
     }
 }
