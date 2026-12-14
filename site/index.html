@@ -91,6 +91,7 @@ footer .fin{color:var(--orange);letter-spacing:2px;margin-bottom:8px}
   <div class="brand">✦ THE <b>JANITOR</b></div>
   <a class="l" href="#como">Como funciona</a>
   <a class="l" href="#bench">Bench</a>
+  <a class="l" href="#provas">Provas</a>
   <a class="l" href="#faq">FAQ</a>
   <a class="l" href="#roadmap">Roadmap</a>
   <a class="l" href="#futuro">Futuro</a>
@@ -156,6 +157,23 @@ footer .fin{color:var(--orange);letter-spacing:2px;margin-bottom:8px}
     </table>
     <div class="lead" style="margin:26px 0 0;font-size:14px">
       <b style="color:var(--green)">Como medimos (o protocolo, sem atalhos):</b> roteiro fixo em todo teste — nascer no spawn, explorar até longe do ponto inicial, montar base com máquinas, e um combate forçado com 10 mobs invocados. Três medições por lado, sempre na mesma ordem. Instrumentos: profiler spark, log de GC da JVM (<code>-Xlog:gc*</code>) e a telemetria do próprio mod. Medimos primeiro sem o mod, depois com ele — nunca ao contrário. E o que não medimos direito, não entra na tabela.
+    </div>
+  </div>
+</section>
+
+<section id="provas" class="wrap">
+  <h2>Provas ao vivo (F3 real do jogador)</h2>
+  <p class="lead">Capturas de tela do mesmo jogador, mesmo mundo, mesmos 10 mobs — antes e depois do mod. A coluna de informações do sistema foi ocultada de propósito: os números de FPS é que contam a história. As imagens originais, sem edição de valores, estão no repositório.</p>
+  <div class="grid">
+    <div class="card">
+      <img src="provas/antes-25fps.png" alt="F3 antes do mod: 25 fps durante combate" style="width:100%;border-radius:10px;margin-bottom:12px">
+      <div class="t" style="color:var(--mut)">SEM O MOD · combate noturno</div>
+      <div class="d"><b style="color:var(--txt)">25 fps</b> — e oscilando para menos durante a luta.</div>
+    </div>
+    <div class="card">
+      <img src="provas/depois-63fps.png" alt="F3 com o mod: 63 fps durante combate" style="width:100%;border-radius:10px;margin-bottom:12px">
+      <div class="t" style="color:var(--green)">COM O MOD · combate de dia, com escudo</div>
+      <div class="d"><b style="color:var(--green)">63 fps</b> estáveis — e <b style="color:var(--txt)">78 fps</b> no pico da mesma sessão.</div>
     </div>
   </div>
 </section>
