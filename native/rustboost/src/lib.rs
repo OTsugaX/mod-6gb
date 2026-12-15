@@ -14,12 +14,12 @@ use kernels as k;
 
 const ERR: jint = -1;
 
-/// Copies an array into a `Vec`. A null array becomes an empty `Vec`.
-fn doubles(env: &mut JNIEnv, array: &JDoubleArray) -> Option<Vec<f64>> {
+/// Copy only the active prefix of a reusable Java position buffer.
+fn doubles(env: &mut JNIEnv, array: &JDoubleArray, count: jint) -> Option<Vec<f64>> {
     if array.is_null() {
         return Some(Vec::new());
     }
-    let len = env.get_array_length(array).ok()? as usize;
+    let len = env.get_array_length(array).ok()?.min(count.max(0)) as usize;
     let mut buf = vec![0.0f64; len];
     if len > 0 {
         env.get_double_array_region(array, 0, &mut buf).ok()?;
@@ -39,16 +39,12 @@ fn floats(env: &mut JNIEnv, array: &JFloatArray) -> Option<Vec<f32>> {
     Some(buf)
 }
 
-fn longs(env: &mut JNIEnv, array: &JLongArray) -> Option<Vec<i64>> {
+fn empty_mask(env: &mut JNIEnv, array: &JLongArray) -> Option<Vec<i64>> {
     if array.is_null() {
         return Some(Vec::new());
     }
     let len = env.get_array_length(array).ok()? as usize;
-    let mut buf = vec![0i64; len];
-    if len > 0 {
-        env.get_long_array_region(array, 0, &mut buf).ok()?;
-    }
-    Some(buf)
+    Some(vec![0i64; len])
 }
 
 fn write_mask(env: &mut JNIEnv, array: &JLongArray, mask: &[i64]) {
@@ -72,22 +68,16 @@ pub extern "system" fn Java_com_rustboost_nativebridge_NativeLib_distMask(
     count: jint,
     mask: JLongArray,
 ) -> jint {
-    let (Some(mut xs), Some(mut ys), Some(mut zs)) = (
-        doubles(&mut env, &xs),
-        doubles(&mut env, &ys),
-        doubles(&mut env, &zs),
+    let (Some(xs), Some(ys), Some(zs)) = (
+        doubles(&mut env, &xs, count),
+        doubles(&mut env, &ys, count),
+        doubles(&mut env, &zs, count),
     ) else {
         return ERR;
     };
-    let Some(mut words) = longs(&mut env, &mask) else {
+    let Some(mut words) = empty_mask(&mut env, &mask) else {
         return ERR;
     };
-    let n = count.max(0) as usize;
-    if n < xs.len() {
-        xs.truncate(n);
-        ys.truncate(n);
-        zs.truncate(n);
-    }
     let kept = k::dist_mask(cx, cy, cz, max_sq, &xs, &ys, &zs, &mut words);
     write_mask(&mut env, &mask, &words);
     kept as jint
@@ -108,19 +98,13 @@ pub extern "system" fn Java_com_rustboost_nativebridge_NativeLib_nearestK(
     k: jint,
     out: JIntArray,
 ) -> jint {
-    let (Some(mut xs), Some(mut ys), Some(mut zs)) = (
-        doubles(&mut env, &xs),
-        doubles(&mut env, &ys),
-        doubles(&mut env, &zs),
+    let (Some(xs), Some(ys), Some(zs)) = (
+        doubles(&mut env, &xs, count),
+        doubles(&mut env, &ys, count),
+        doubles(&mut env, &zs, count),
     ) else {
         return ERR;
     };
-    let n = count.max(0) as usize;
-    if n < xs.len() {
-        xs.truncate(n);
-        ys.truncate(n);
-        zs.truncate(n);
-    }
     let out_len = match env.get_array_length(&out) {
         Ok(len) => len as usize,
         Err(_) => return ERR,
@@ -144,7 +128,7 @@ pub extern "system" fn Java_com_rustboost_nativebridge_NativeLib_frustumMask(
     let (Some(boxes), Some(planes)) = (floats(&mut env, &boxes), floats(&mut env, &planes)) else {
         return ERR;
     };
-    let Some(mut words) = longs(&mut env, &mask) else {
+    let Some(mut words) = empty_mask(&mut env, &mask) else {
         return ERR;
     };
     let kept = k::frustum_mask(&boxes, &planes, &mut words);

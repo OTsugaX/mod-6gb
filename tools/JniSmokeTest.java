@@ -32,6 +32,12 @@ public final class JniSmokeTest {
         check("distMask count", nativeKept, javaKept);
         check("distMask bits", nativeMask[0], javaMask[0]);
 
+        // A frame may reuse the backing arrays after most entities left.
+        nativeMask[0] = -1L;
+        nativeKept = NativeLib.distMask(0, 0, 0, 25, xs, ys, zs, 1, nativeMask);
+        check("active prefix only", nativeKept, 1);
+        check("stale mask bits cleared", nativeMask[0], 1);
+
         int[] nativeOut = new int[2];
         int[] javaOut = new int[2];
         int nativeCount = NativeLib.nearestK(0, 0, 0, 1e9, xs, ys, zs, 4, 2, nativeOut);

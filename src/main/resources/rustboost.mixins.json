@@ -3,9 +3,12 @@
   "minVersion": "0.8.5",
   "package": "com.rustboost.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": ["FurnaceProbeMixin"],
   "client": [
     "EntityRenderDispatcherMixin",
-    "ClientLevelParticleMixin"
+    "ClientLevelParticleMixin",
+    "OptionsMixin",
+    "IntegratedServerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

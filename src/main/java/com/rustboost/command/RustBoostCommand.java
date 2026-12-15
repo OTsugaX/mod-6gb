@@ -106,8 +106,7 @@ public final class RustBoostCommand {
         for (Component line : Panel.perfilPanel()) {
             source.sendSuccess(() -> line, false);
         }
-        source.sendSuccess(() -> Component.literal(
-                "  Aplica no proximo segundo. Reverter: /rustboost perfil pesado"), false);
+
         return 1;
     }
 
@@ -203,21 +202,21 @@ public final class RustBoostCommand {
 
     private static int toggle(CommandSourceStack source, boolean value) {
         Tuning.setEnabled(value);
-        source.sendSuccess(() -> Component.literal("[RustBoost] live optimization " + (value ? "on" : "off")), true);
+        sourceMessage(source, value ? "Otimização ativada." : "Otimização pausada.");
         return 1;
     }
 
     private static int reload(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
         TuningConfig.load();
-        source.sendSuccess(() -> Component.literal("[RustBoost] config reloaded: " + Tuning.statusLine()), true);
+        sourceMessage(source, "Configuração recarregada.");
         return 1;
     }
 
     private static int target(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
         double fps = DoubleArgumentType.getDouble(ctx, "fps");
         Tuning.setTargetFps(fps);
-        sourceMessage(ctx.getSource(), "target frame time set to " + String.format(Locale.ROOT, "%.2f ms", Tuning.targetFrameMs()));
+        sourceMessage(ctx.getSource(), String.format(Locale.ROOT, "Meta ajustada para %.0f FPS (%.2f ms).", fps, Tuning.targetFrameMs()));
         return 1;
     }
 

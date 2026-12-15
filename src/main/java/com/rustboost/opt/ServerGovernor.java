@@ -40,12 +40,15 @@ public final class ServerGovernor {
             // The profile also sets how many chunks keep ticking. This is the
             // cheapest large CPU win: fewer simulated chunks, fewer active mobs.
             Profiles.Preset preset = Profiles.current();
-            if (preset != null && playerList.getSimulationDistance() != preset.simulationDistance()) {
+            if (preset == null) return;
+            int targetSimulation = event.getServer().isDedicatedServer()
+                    ? preset.simulationDistance() : OsPressure.simulationDistance(preset.simulationDistance());
+            if (playerList.getSimulationDistance() != targetSimulation) {
                 try {
-                    playerList.setSimulationDistance(preset.simulationDistance());
+                    playerList.setSimulationDistance(targetSimulation);
                 } catch (Throwable t) {
                     RustBoost.LOGGER.warn("[RustBoost] Could not set the simulation distance to {}",
-                            preset.simulationDistance(), t);
+                            targetSimulation, t);
                 }
             }
         }

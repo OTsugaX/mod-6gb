@@ -1,0 +1,28 @@
+// Run with ./gradlew -I tools/developer-checks.gradle developerChecks
+allprojects {
+    plugins.withId('java') {
+        def checks = sourceSets.create('developerChecks') {
+            java.setSrcDirs(['tools'])
+            compileClasspath = sourceSets.main.runtimeClasspath
+            runtimeClasspath = output + compileClasspath
+        }
+        def suite = tasks.register('developerChecks') {
+            group = 'verification'
+            description = 'Runs the nine standalone checks, including the host JNI smoke test.'
+        }
+        [
+            'BudgetCheck', 'com.rustboost.command.PanelCheck',
+            'com.rustboost.opt.MemoryGovernorCheck', 'com.rustboost.opt.GcGovernorCheck',
+            'com.rustboost.opt.TelemetryCheck', 'com.rustboost.opt.Fase0Check',
+            'com.rustboost.opt.OsPressureCheck', 'com.rustboost.opt.SleepProbeCheck',
+            'com.rustboost.nativebridge.JniSmokeTest'
+        ].each { entry ->
+            def run = tasks.register('run' + entry.tokenize('.').last(), JavaExec) {
+                dependsOn checks.classesTaskName
+                classpath = checks.runtimeClasspath
+                mainClass = entry
+            }
+            suite.configure { dependsOn run }
+        }
+    }
+}

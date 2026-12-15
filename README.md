@@ -1,5 +1,7 @@
 # RustBoost — The Janitor
 
+[Guia de continuidade até a versão 1.0](docs/continuidade-1.0.md) · estado da implementação, painel, verificações e próximos marcos.
+
 **Otimizador ao vivo para modpacks pesados** (NeoForge 1.21.1, Java 21, núcleo Rust).
 *It cleans what you can't see.* · *Otimize. Jogue. Sem travar.*
 
@@ -149,3 +151,34 @@ java -cp build/classes/java/main:build/classes/smoke:src/main/resources com.rust
 - O mixin é listado na seção `client` do `rustboost.mixins.json`: em servidor dedicado ele não carrega.
 - Sem perfil e sem limite de partículas, o mod só decide o que é desenhado. Com perfil, ele muda
   opções reais do jogo; com limite de partículas, corta efeitos. Os dois podem ser desligados.
+
+### Mudanças em desenvolvimento · F2
+
+A pressão de CPU e memória do Linux pode ajustar o orçamento de partículas,
+a distância efetiva de renderização e a simulação do servidor integrado.
+Em `config/rustboost.properties`, `osPressureShadow=true` acompanha o nível
+em `/rustboost memory` sem aplicar os limites. Para testar os ajustes, use
+`osPressureShadow=false` e `osPressureControl=true`. Ambos começam desligados.
+Use `/rustboost reload` após editar a configuração.
+
+Os limiares padrão de PSI avg10 são `osCpuLevels=40,60,80` e
+`osMemLevels=5,15,30`. Cada faixa precisa de 2 s para entrar e 15 s para
+sair. A partir do nível 1, o orçamento de partículas cai em 25%. Nos níveis
+2 e 3, o teto virtual de renderização diminui em 2 e 4 chunks, a um chunk
+por 5 s. O nível 3 também reduz a simulação integrada em 2 chunks. A F2
+preserva as opções salvas. Sodium e Embeddium desativam seu teto de
+renderização, e C2ME desativa seu ajuste de simulação.
+
+### Painel do The Janitor
+
+No menu principal, abra **Mods → The Janitor → Configurar**. No mundo, use
+`/janitor` para abrir as configurações do cliente. As mudanças individuais
+são salvas ao selecionar o valor. Os quatro perfis de vídeo pedem confirmação
+antes de substituir as preferências do Minecraft. Em multiplayer, o painel
+edita a instância local; comandos de servidor continuam disponíveis em
+`/rustboost`.
+
+A sonda experimental de fornalhas inicia desligada. No servidor integrado,
+habilite **Sonda de fornalhas** e consulte `/rustboost stats`. Cada previsão
+compara o NBT antes e depois do tick de uma fornalha vanilla ociosa. O tick
+original sempre roda. Os contadores mostram as previsões e divergências da sessão.

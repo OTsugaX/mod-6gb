@@ -14,6 +14,37 @@ import java.util.Locale;
 public final class PressureLevel {
     public static final int MAX_LEVEL = 3;
 
+    /** Independent dwell timers for calibrated OS bands. All times are monotonic milliseconds. */
+    public static final class Bands {
+        private final long[] since = new long[MAX_LEVEL];
+        private int observed;
+        private int active;
+
+        void restartDwell(long nowMs) {
+            java.util.Arrays.fill(since, nowMs);
+        }
+
+        public int update(long nowMs, int raw) {
+            if (raw < 0) {
+                observed = 0;
+                active = 0;
+                return 0;
+            }
+            for (int i = 0; i < MAX_LEVEL; i++) {
+                int bit = 1 << i;
+                boolean above = raw > i;
+                if (above != ((observed & bit) != 0)) {
+                    since[i] = nowMs;
+                    observed ^= bit;
+                }
+                if (nowMs - since[i] >= (above ? 2000 : 15000)) {
+                    active = above ? active | bit : active & ~bit;
+                }
+            }
+            return Integer.bitCount(active);
+        }
+    }
+
     private final double threshold;
     private final double releaseMargin;
     private final long riseMs;

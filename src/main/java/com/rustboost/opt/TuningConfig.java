@@ -1,12 +1,15 @@
 package com.rustboost.opt;
 
 import com.rustboost.RustBoost;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.Path;
 import java.util.Properties;
 
@@ -55,6 +58,19 @@ public final class TuningConfig {
         double gcPauseTargetMs = parseDouble(props.getProperty("gcPauseTargetMs"), 200.0);
         GcPauseMonitor.configure(gcPauseControl, gcPauseTargetMs);
 
+        boolean allowRender = !ModList.get().isLoaded("sodium")
+                && !ModList.get().isLoaded("embeddium");
+        boolean allowSimulation = !ModList.get().isLoaded("c2me");
+        boolean osSampling = OsPressure.configure(props, allowRender, allowSimulation);
+        if (!allowSimulation && osSampling) {
+            RustBoost.LOGGER.info("[RustBoost] OS simulation cap disabled for C2ME.");
+        }
+        if (!allowRender && osSampling) {
+            RustBoost.LOGGER.info("[RustBoost] OS render cap disabled for the installed renderer.");
+        }
+        FurnaceObservation.configure(Boolean.parseBoolean(props.getProperty("furnaceShadow", "false")),
+                (int) parseDouble(props.getProperty("maxSleepTicks"), 16),
+                !ModList.get().isLoaded("lithium") && !ModList.get().isLoaded("radium"));
         Profiles.applyConfig(props.getProperty("profile", ""));
         boolean fpsControl = Boolean.parseBoolean(props.getProperty("fpsControl", "true"));
         int fpsBase = (int) parseDouble(props.getProperty("fpsBaseDistance"), 0.0);
@@ -68,32 +84,45 @@ public final class TuningConfig {
         Telemetry.configure(telemetry);
     }
 
-    public static void save() {
+    public static synchronized void save() {
         Path path = path();
         if (path == null) {
             return;
         }
         Properties props = new Properties();
         props.setProperty("enabled", Boolean.toString(Tuning.isEnabled()));
-        props.setProperty("targetFps", String.format("%.0f", 1000.0 / Tuning.targetFrameMs()));
-        props.setProperty("cullRadius", String.format("%.1f", Tuning.entityCullDistance()));
+        props.setProperty("targetFps", String.format(java.util.Locale.ROOT, "%.0f", 1000.0 / Tuning.targetFrameMs()));
+        props.setProperty("cullRadius", String.format(java.util.Locale.ROOT, "%.1f", Tuning.entityCullDistance()));
         props.setProperty("memoryControl", Boolean.toString(MemoryGovernor.isEnabled()));
         props.setProperty("minViewDistance", Integer.toString(MemoryGovernor.minDistance()));
-        props.setProperty("memoryHigh", String.format("%.2f", MemoryGovernor.highThreshold()));
-        props.setProperty("memoryCritical", String.format("%.2f", MemoryGovernor.criticalThreshold()));
+        props.setProperty("memoryHigh", String.format(java.util.Locale.ROOT, "%.2f", MemoryGovernor.highThreshold()));
+        props.setProperty("memoryCritical", String.format(java.util.Locale.ROOT, "%.2f", MemoryGovernor.criticalThreshold()));
         props.setProperty("baseViewDistance", Integer.toString(MemoryGovernor.baseDistance()));
         props.setProperty("gcPauseControl", Boolean.toString(GcPauseMonitor.isEnabled()));
-        props.setProperty("gcPauseTargetMs", String.format("%.0f", GcPauseMonitor.targetMs()));
+        props.setProperty("gcPauseTargetMs", String.format(java.util.Locale.ROOT, "%.0f", GcPauseMonitor.targetMs()));
         props.setProperty("profile", Profiles.configName());
         props.setProperty("fpsControl", Boolean.toString(ViewBudget.isEnabled()));
         props.setProperty("fpsBaseDistance", Integer.toString(ViewBudget.base()));
         props.setProperty("particlesControl", Boolean.toString(ParticleBudget.isEnabled()));
         props.setProperty("maxParticles", Integer.toString(ParticleBudget.maxPerSecond()));
+        props.setProperty("furnaceShadow", Boolean.toString(FurnaceObservation.requested()));
+        props.setProperty("maxSleepTicks", Integer.toString(FurnaceObservation.interval()));
+        OsPressure.writeConfig(props);
         props.setProperty("telemetry", Boolean.toString(Telemetry.isEnabled()));
         try {
             Files.createDirectories(path.getParent());
-            try (OutputStream out = Files.newOutputStream(path)) {
-                props.store(out, "RustBoost - live optimization settings");
+            Path temp = Files.createTempFile(path.getParent(), "rustboost-", ".tmp");
+            try {
+                try (OutputStream out = Files.newOutputStream(temp)) {
+                    props.store(out, "RustBoost - live optimization settings");
+                }
+                try {
+                    Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                } catch (AtomicMoveNotSupportedException ignored) {
+                    Files.move(temp, path, StandardCopyOption.REPLACE_EXISTING);
+                }
+            } finally {
+                Files.deleteIfExists(temp);
             }
         } catch (IOException e) {
             RustBoost.LOGGER.warn("[RustBoost] Could not write {}", path, e);

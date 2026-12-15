@@ -30,7 +30,7 @@ public final class ClientGovernor {
     }
 
     /** Turns a profile into real video options, on the client only. */
-    private static void applyProfile() {
+    public static void applyProfile() {
         if (!Profiles.takePending()) {
             return;
         }
@@ -58,7 +58,8 @@ public final class ClientGovernor {
         }
         MemoryGovernor.setBase(preset.renderDistance());
         ViewBudget.setBase(preset.renderDistance());
-        minecraft.levelRenderer.allChanged();
+        TuningConfig.save();
+        if (minecraft.level != null) minecraft.levelRenderer.allChanged();
         RustBoost.LOGGER.info("[RustBoost] Profile {} applied.", preset.name());
     }
 
@@ -72,6 +73,7 @@ public final class ClientGovernor {
             ViewBudget.setBase(current);
         }
         int target = ViewBudget.effective(MemoryGovernor.targetDistance());
+        OsPressure.setClientBase(target > 0 ? target : current);
         if (target <= 0 || target == current) {
             return;
         }
