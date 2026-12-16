@@ -63,24 +63,6 @@ public final class ClientGovernor {
         RustBoost.LOGGER.info("[RustBoost] Profile {} applied.", preset.name());
     }
 
-    /** Sets the render distance to the smallest value the two governors allow. */
-    private static void applyDistance() {
-        MemoryGovernor.tick();
-        Minecraft minecraft = Minecraft.getInstance();
-        int current = minecraft.options.renderDistance().get();
-        MemoryGovernor.ensureBase(current);
-        if (ViewBudget.base() <= 0) {
-            ViewBudget.setBase(current);
-        }
-        int target = ViewBudget.effective(MemoryGovernor.targetDistance());
-        OsPressure.setClientBase(target > 0 ? target : current);
-        if (target <= 0 || target == current) {
-            return;
-        }
-        minecraft.options.renderDistance().set(target);
-        minecraft.levelRenderer.allChanged();
-    }
-
     @SubscribeEvent
     public static void onFramePre(RenderFrameEvent.Pre event) {
         frameStart = System.nanoTime();
@@ -124,8 +106,9 @@ public final class ClientGovernor {
         }
         lastBudgetNanos = now;
         applyProfile();
+        ViewBudget.observeClientBase(Minecraft.getInstance().options.renderDistance().get());
+        MemoryGovernor.tick();
         ViewBudget.tick(seconds, Tuning.frameMsEwma(), Tuning.targetFrameMs());
-        applyDistance();
         Telemetry.onSecond(Tuning.fps(), Tuning.frameMsEwma(), Tuning.tickMsEwma(),
                 Tuning.entityCullDistance(), Tuning.culledEntities(),
                 MemoryGovernor.usedBytes(), MemoryGovernor.maxBytes(),

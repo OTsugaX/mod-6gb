@@ -27,7 +27,6 @@ public final class OsPressure {
     private static boolean enabled;
     private static volatile boolean shadow;
     private static volatile int level;
-    private static volatile int clientBase = Integer.MAX_VALUE;
     private static volatile boolean simulationCompatible;
     private static volatile int renderReduction;
     private static long lastStepMs;
@@ -112,13 +111,9 @@ public final class OsPressure {
         }
     }
 
-    static void setClientBase(int chunks) {
-        clientBase = chunks;
-    }
-
     public static int capRenderDistance(int vanilla) {
         if (shadow || renderReduction == 0) return vanilla;
-        return Math.min(vanilla, Math.max(2, clientBase - renderReduction));
+        return Math.min(vanilla, Math.max(2, vanilla - renderReduction));
     }
 
     public static int simulationDistance(int base) {

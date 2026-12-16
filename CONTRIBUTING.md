@@ -154,7 +154,7 @@ gh cs start -c rustboost-test-x5v9q9p6vwv6cv7g9
 gh cs ssh -c rustboost-test-x5v9q9p6vwv6cv7g9
 # servidor: ~/atm10sky (ATM10SKY) ou ~/atm10puro (ATM10)
 # startserver.sh (ATM10_RESTART=false), user_jvm_args.txt (-Xmx10G + flags G1 + gc.log)
-# RCON: 127.0.0.1:25575, senha rustboost-test (script ~/rcon.py)
+# RCON local em 127.0.0.1:25575. Obtenha a credencial no cofre da equipe.
 # túnel: tmux playit (supervisor) → cheerleader-brit.tun.ply.gg:25565
 ```
 

@@ -14,8 +14,8 @@ import java.util.Arrays;
  *
  * <p>Once per frame the positions of all rendered entities are copied into
  * plain arrays and one Rust call marks the ones inside the live radius. The
- * mixin on {@code EntityRenderDispatcher#shouldRender} then only reads one bit
- * per entity.</p>
+ * mixin on {@code EntityRenderDispatcher#shouldRender} then checks one bit
+ * per entity and confirms rejected candidates against the current camera.</p>
  */
 public final class CullCache {
     private static double[] xs = new double[1024];
@@ -69,6 +69,16 @@ public final class CullCache {
         }
         boolean inside = (mask[slot >> 6] & (1L << (slot & 63))) != 0L;
         return !inside;
+    }
+
+    /** A camera or entity can move inside the radius after the frame batch was built. */
+    public static boolean shouldCull(Entity entity, double camX, double camY, double camZ) {
+        return shouldCull(entity) && outsideLiveRadius(entity.distanceToSqr(camX, camY, camZ),
+                Tuning.entityCullDistance());
+    }
+
+    static boolean outsideLiveRadius(double distanceSquared, double radius) {
+        return distanceSquared > radius * radius;
     }
 
     private static void grow() {

@@ -31,6 +31,11 @@ public final class FurnaceObservation {
         if (changed) divergences.increment();
     }
 
+    public static void resetCounters() {
+        predictions.reset();
+        divergences.reset();
+    }
+
     public static String status() {
         return "Fornalhas · " + (active() ? "sombra" : "inativo") + " · "
                 + predictions.sum() + " previsões · " + divergences.sum() + " divergências";

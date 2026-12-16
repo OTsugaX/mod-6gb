@@ -8,10 +8,10 @@ allprojects {
         }
         def suite = tasks.register('developerChecks') {
             group = 'verification'
-            description = 'Runs the nine standalone checks, including the host JNI smoke test.'
+            description = 'Runs the standalone checks, including the host JNI smoke test.'
         }
         [
-            'BudgetCheck', 'com.rustboost.command.PanelCheck',
+            'BudgetCheck', 'com.rustboost.command.CommandCheck', 'com.rustboost.opt.CullDistanceCheck', 'com.rustboost.opt.ConfigReloadCheck', 'com.rustboost.command.PanelCheck',
             'com.rustboost.opt.MemoryGovernorCheck', 'com.rustboost.opt.GcGovernorCheck',
             'com.rustboost.opt.TelemetryCheck', 'com.rustboost.opt.Fase0Check',
             'com.rustboost.opt.OsPressureCheck', 'com.rustboost.opt.SleepProbeCheck',

@@ -1,3 +1,4 @@
+import com.rustboost.opt.MemoryGovernor;
 import com.rustboost.opt.ParticleBudget;
 import com.rustboost.opt.Profiles;
 import com.rustboost.opt.ViewBudget;
@@ -44,6 +45,20 @@ public final class BudgetCheck {
         expect("off ignores the cap", 12, ViewBudget.effective(12));
         ViewBudget.setEnabled(true);
         expect("on uses the cap again", 10, ViewBudget.effective(12));
+
+        // Simulate saved slider edits while the temporary cap is active.
+        ViewBudget.observeClientBase(14);
+        slow(3, target);
+        ViewBudget.observeClientBase(14);
+        expect("stable slider preserves FPS reduction", 13, ViewBudget.capDistance(14));
+        expect("remote server distance wins", 7, ViewBudget.capDistance(7));
+        expect("FPS only changes the effective value", 14, ViewBudget.base());
+        ViewBudget.observeClientBase(16);
+        expect("manual increase becomes heap base", 16, MemoryGovernor.baseDistance());
+        expect("manual increase becomes effective", 16, ViewBudget.capDistance(16));
+        ViewBudget.observeClientBase(5);
+        expect("manual decrease updates both budgets", 5, MemoryGovernor.targetDistance());
+        expect("manual decrease is honored", 5, ViewBudget.capDistance(5));
 
         // Particle budget.
         ParticleBudget.setMaxPerSecond(100);

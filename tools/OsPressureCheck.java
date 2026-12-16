@@ -52,14 +52,14 @@ public final class OsPressureCheck {
         props.setProperty("osMemLevels", "8,16,32");
         OsPressure.configure(props, true, true);
         check("custom thresholds", OsPressure.levelFrom(0, 7) == 0);
-        OsPressure.setClientBase(12);
         for (int second = 1; second <= 23; second++) {
             OsPressure.observe(second * 1000L, 3);
             if (second == 5) check("no early render step", OsPressure.capRenderDistance(12) == 12);
             if (second == 7) check("first render step", OsPressure.capRenderDistance(12) == 11);
         }
         check("virtual render cap", OsPressure.capRenderDistance(12) == 8);
-        check("lower server cap wins", OsPressure.capRenderDistance(6) == 6);
+        check("F2 reduces the lower server distance", OsPressure.capRenderDistance(7) == 3);
+        check("render minimum", OsPressure.capRenderDistance(3) == 2);
         check("reduced particles", OsPressure.particleLimit(4000) == 3000);
         check("integrated simulation", OsPressure.simulationDistance(8) == 6);
         check("simulation minimum", OsPressure.simulationDistance(2) == 2);

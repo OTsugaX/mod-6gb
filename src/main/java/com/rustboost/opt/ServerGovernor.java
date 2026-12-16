@@ -29,7 +29,7 @@ public final class ServerGovernor {
         Tuning.observeTick(ms);
         Measure.onTick(ms);
         Measure.takeFinishedMessage();
-        if ((++ticks % 20) == 0) {
+        if ((++ticks % 20) == 0 && event.getServer().isDedicatedServer()) {
             var playerList = event.getServer().getPlayerList();
             MemoryGovernor.ensureBase(playerList.getViewDistance());
             if (ViewBudget.base() <= 0) {
@@ -41,8 +41,7 @@ public final class ServerGovernor {
             // cheapest large CPU win: fewer simulated chunks, fewer active mobs.
             Profiles.Preset preset = Profiles.current();
             if (preset == null) return;
-            int targetSimulation = event.getServer().isDedicatedServer()
-                    ? preset.simulationDistance() : OsPressure.simulationDistance(preset.simulationDistance());
+            int targetSimulation = preset.simulationDistance();
             if (playerList.getSimulationDistance() != targetSimulation) {
                 try {
                     playerList.setSimulationDistance(targetSimulation);

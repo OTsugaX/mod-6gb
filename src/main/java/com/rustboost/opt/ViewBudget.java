@@ -42,6 +42,25 @@ public final class ViewBudget {
         fast = 0.0;
     }
 
+    /** The saved slider is authoritative, including after a manual edit or a config reload. */
+    public static void observeClientBase(int configured) {
+        int chunks = clamp(configured);
+        if (MemoryGovernor.baseDistance() != chunks) MemoryGovernor.setBase(chunks);
+        if (base != chunks) setBase(chunks);
+    }
+
+    /** Only an active reduction can limit vanilla (which may already include a server cap). */
+    public static int capDistance(int vanilla) {
+        int distance = vanilla;
+        int memory = MemoryGovernor.targetDistance();
+        if (MemoryGovernor.isEnabled() && memory > 0 && memory < MemoryGovernor.baseDistance()) {
+            distance = Math.min(distance, memory);
+        }
+        int fps = cap;
+        if (enabled && fps > 0 && fps < base) distance = Math.min(distance, fps);
+        return distance;
+    }
+
     /** Called once per second by the client governor. */
     public static synchronized void tick(double seconds, double frameMs, double targetMs) {
         if (!enabled || base <= 0 || !Double.isFinite(frameMs) || frameMs <= 0.0 || seconds <= 0.0) {

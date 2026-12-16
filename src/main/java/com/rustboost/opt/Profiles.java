@@ -95,10 +95,8 @@ public final class Profiles {
     }
 
     static void applyConfig(String name) {
-        Preset preset = byName(name);
-        if (preset != null) {
-            current = preset;
-        }
+        current = byName(name);
+        pending = false;
     }
 
     static String configName() {

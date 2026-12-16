@@ -44,18 +44,18 @@ public final class TuningConfig {
             }
         }
         boolean enabled = Boolean.parseBoolean(props.getProperty("enabled", "true"));
-        double targetFps = parseDouble(props.getProperty("targetFps"), 60.0);
-        double radius = parseDouble(props.getProperty("cullRadius"), 96.0);
+        double targetFps = parseDouble(props, "targetFps", 60.0);
+        double radius = parseDouble(props, "cullRadius", 96.0);
         Tuning.applyConfig(enabled, targetFps, radius);
 
         boolean memoryControl = Boolean.parseBoolean(props.getProperty("memoryControl", "true"));
-        int minViewDistance = (int) parseDouble(props.getProperty("minViewDistance"), 6.0);
-        double memoryHigh = parseDouble(props.getProperty("memoryHigh"), 0.82);
-        double memoryCritical = parseDouble(props.getProperty("memoryCritical"), 0.90);
-        int baseViewDistance = (int) parseDouble(props.getProperty("baseViewDistance"), 0.0);
+        int minViewDistance = (int) parseDouble(props, "minViewDistance", 6.0);
+        double memoryHigh = parseDouble(props, "memoryHigh", 0.82);
+        double memoryCritical = parseDouble(props, "memoryCritical", 0.90);
+        int baseViewDistance = (int) parseDouble(props, "baseViewDistance", 0.0);
         MemoryGovernor.applyConfig(memoryControl, minViewDistance, memoryHigh, memoryCritical, baseViewDistance);
         boolean gcPauseControl = Boolean.parseBoolean(props.getProperty("gcPauseControl", "false"));
-        double gcPauseTargetMs = parseDouble(props.getProperty("gcPauseTargetMs"), 200.0);
+        double gcPauseTargetMs = parseDouble(props, "gcPauseTargetMs", 200.0);
         GcPauseMonitor.configure(gcPauseControl, gcPauseTargetMs);
 
         boolean allowRender = !ModList.get().isLoaded("sodium")
@@ -69,15 +69,15 @@ public final class TuningConfig {
             RustBoost.LOGGER.info("[RustBoost] OS render cap disabled for the installed renderer.");
         }
         FurnaceObservation.configure(Boolean.parseBoolean(props.getProperty("furnaceShadow", "false")),
-                (int) parseDouble(props.getProperty("maxSleepTicks"), 16),
+                (int) parseDouble(props, "maxSleepTicks", 16),
                 !ModList.get().isLoaded("lithium") && !ModList.get().isLoaded("radium"));
         Profiles.applyConfig(props.getProperty("profile", ""));
         boolean fpsControl = Boolean.parseBoolean(props.getProperty("fpsControl", "true"));
-        int fpsBase = (int) parseDouble(props.getProperty("fpsBaseDistance"), 0.0);
+        int fpsBase = (int) parseDouble(props, "fpsBaseDistance", 0.0);
         ViewBudget.applyConfig(fpsControl, fpsBase);
 
         boolean particleControl = Boolean.parseBoolean(props.getProperty("particlesControl", "true"));
-        int maxParticles = (int) parseDouble(props.getProperty("maxParticles"), 4000.0);
+        int maxParticles = (int) parseDouble(props, "maxParticles", 4000.0);
         ParticleBudget.applyConfig(particleControl, maxParticles);
 
         boolean telemetry = Boolean.parseBoolean(props.getProperty("telemetry", "true"));
@@ -129,11 +129,16 @@ public final class TuningConfig {
         }
     }
 
-    private static double parseDouble(String raw, double fallback) {
+    static double parseDouble(Properties props, String key, double fallback) {
+        String raw = props.getProperty(key);
+        if (raw == null) return fallback;
         try {
-            return raw == null ? fallback : Double.parseDouble(raw.trim());
-        } catch (NumberFormatException e) {
-            return fallback;
+            double value = Double.parseDouble(raw.trim());
+            if (Double.isFinite(value)) return value;
+        } catch (NumberFormatException ignored) {
+            // Malformed and non-finite numbers use the same recovery path.
         }
+        RustBoost.LOGGER.warn("[RustBoost] Invalid numeric setting {}; using {}", key, fallback);
+        return fallback;
     }
 }
