@@ -18,9 +18,9 @@ public final class Profiles {
     }
 
     /** Smallest picture that still shows the world. */
-    public static final Preset LEVE = new Preset("leve", 5, 4, "FAST", "MINIMAL", "OFF", 0, 60, false, 0);
+    public static final Preset LEVE = new Preset("leve", 5, 5, "FAST", "MINIMAL", "OFF", 0, 60, false, 0);
     /** Daily play on a weak PC. */
-    public static final Preset MEDIO = new Preset("medio", 8, 6, "FAST", "DECREASED", "FAST", 2, 75, false, 2);
+    public static final Preset MEDIO = new Preset("medio", 8, 6, "FAST", "DECREASED", "FAST", 2, 70, false, 2);
     /** Good looking, for a PC that can take it. */
     public static final Preset PESADO = new Preset("pesado", 12, 8, "FANCY", "ALL", "FAST", 4, 120, true, 2);
 
@@ -95,10 +95,8 @@ public final class Profiles {
     }
 
     static void applyConfig(String name) {
-        Preset preset = byName(name);
-        if (preset != null) {
-            current = preset;
-        }
+        current = byName(name);
+        pending = false;
     }
 
     static String configName() {

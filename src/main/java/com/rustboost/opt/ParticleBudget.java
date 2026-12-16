@@ -35,7 +35,7 @@ public final class ParticleBudget {
             windowStart = now;
             windowCount = 0;
         }
-        if (windowCount >= maxPerSecond) {
+        if (windowCount >= OsPressure.particleLimit(maxPerSecond)) {
             dropped++;
             return false;
         }

@@ -55,6 +55,7 @@ public final class MemoryGovernor {
             return;
         }
         lastSampleNanos = now;
+        OsPressure.tick(now / 1_000_000L, Tuning.isEnabled());
         sampleHeap();
         GcPauseMonitor.sampleGate();
         retune(now);
@@ -236,6 +237,6 @@ public final class MemoryGovernor {
                 "heap=%.0f/%.0f/%.0f MB pressao=%.0f%% nivel=%s controle=%s distancia=%d->%d (min %d) gcDrops=%d gcRate=%.0fms/s gcMax=%.0fms",
                 usedMb, committedMb, maxMb, usage * 100.0, level,
                 enabled ? "on" : "off", baseDistance, targetDistance, minDistance, gcDrops,
-                GcPauseMonitor.rateMsPerSec(), GcPauseMonitor.maxRecentPauseMs());
+                GcPauseMonitor.rateMsPerSec(), GcPauseMonitor.maxRecentPauseMs()) + " " + OsPressure.status();
     }
 }

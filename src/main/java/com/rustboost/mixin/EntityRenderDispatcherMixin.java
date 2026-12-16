@@ -5,7 +5,6 @@ import com.rustboost.opt.Tuning;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -38,13 +37,7 @@ public abstract class EntityRenderDispatcherMixin {
         if (entity.isPassenger() || entity.isVehicle()) {
             return;
         }
-        // Cheap camera-to-entity pre-check keeps the cache honest while the
-        // camera moves between frames.
-        Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
-        if (camera.distanceToSqr(entity.position()) > (Tuning.entityCullDistance() + 8.0) * (Tuning.entityCullDistance() + 8.0)) {
-            return;
-        }
-        if (CullCache.shouldCull(entity)) {
+        if (CullCache.shouldCull(entity, camX, camY, camZ)) {
             Tuning.countCulled();
             cir.setReturnValue(false);
         }

@@ -102,70 +102,40 @@ public final class Panel {
         int chunks = MemoryGovernor.targetDistance() > 0
                 ? MemoryGovernor.targetDistance() : MemoryGovernor.baseDistance();
 
-        out.add(Component.literal("  ✦ ").withStyle(ChatFormatting.GREEN)
-                .append(Component.literal("THE JANITOR").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
-                .append(Component.literal("  painel ao vivo").withStyle(ChatFormatting.DARK_GRAY)));
-
-        MutableComponent state = Component.literal("  ● ").withStyle(Tuning.isEnabled() ? ChatFormatting.GREEN : ChatFormatting.RED)
-                .append(Component.literal(Tuning.isEnabled() ? "LIGADO" : "DESLIGADO")
-                        .withStyle(Tuning.isEnabled() ? ChatFormatting.GREEN : ChatFormatting.RED))
-                .append(Component.literal(" · Motor Rust: ").withStyle(ChatFormatting.DARK_GRAY))
-                .append(Component.literal(com.rustboost.nativebridge.NativeLib.available()
-                        ? "ATIVO" : "MODO JAVA").withStyle(ChatFormatting.AQUA));
-        out.add(state);
-
-        out.add(section("CLIENTE"));
-        out.add(line("", bar(14, Math.min(1.0, targetFps > 0 ? fps / targetFps : 0),
-                        fpsCode(fps, targetFps))
-                .append(Component.literal(" FPS " + String.format(Locale.ROOT, "%.0f", fps)
-                        + " · " + String.format(Locale.ROOT, "%.1fms", frameMs)).withStyle(ChatFormatting.WHITE))));
-        out.add(line("", Component.literal("Varredura " + String.format(Locale.ROOT, "%.0f", Tuning.entityCullDistance())
-                + " blocos").withStyle(ChatFormatting.GRAY)));
-        out.add(line("", Component.literal("Limpas " + Tuning.culledEntities() + " entidades").withStyle(ChatFormatting.GRAY)));
-
-        out.add(section("MUNDO"));
-        out.add(line("", bar(14, Math.min(1.0, tickMs / 50.0), healthCode(tickMs / 50.0))
-                .append(Component.literal(" Tick " + String.format(Locale.ROOT, "%.1fms", tickMs)
-                        + " de 50ms").withStyle(ChatFormatting.WHITE))));
-        out.add(line("", Component.literal("Render " + chunks + " chunks").withStyle(ChatFormatting.GRAY)));
-
-        out.add(section("MEMÓRIA"));
-        out.add(line("", bar(14, usage, healthCode(usage))
-                .append(Component.literal(" Heap " + heapLine(usedMb, maxMb) + " · "
-                        + String.format(Locale.ROOT, "%.0f%%", usage * 100.0) + " ")
-                        .withStyle(ChatFormatting.WHITE))
-                .append(Component.literal(levelName(MemoryGovernor.level()))
-                        .withStyle(colorFromCode(healthCode(usage))))));
-        out.add(line("", Component.literal(String.format(Locale.ROOT, "GC %.0fms/s · pior pausa %.0fms",
-                GcPauseMonitor.rateMsPerSec(), GcPauseMonitor.maxRecentPauseMs())).withStyle(ChatFormatting.GRAY)));
+        out.add(section("THE JANITOR").append(Component.literal(Tuning.isEnabled() ? "   Ativo" : "   Pausado")
+                .withStyle(Tuning.isEnabled() ? ChatFormatting.GREEN : ChatFormatting.GRAY)));
+        out.add(line("Quadros", Component.literal(String.format(Locale.ROOT, "%.0f FPS  ·  %.1f ms", fps, frameMs))
+                .withStyle(colorFromCode(fpsCode(fps, targetFps)))));
+        out.add(line("Mundo", Component.literal(String.format(Locale.ROOT, "%.1f ms/tick  ·  %d chunks", tickMs, chunks))
+                .withStyle(ChatFormatting.WHITE)));
+        out.add(line("Heap", bar(8, usage, healthCode(usage)).append(Component.literal("  " + heapLine(usedMb, maxMb))
+                .withStyle(ChatFormatting.WHITE))));
+        out.add(action("Memória", "/rustboost memory").append("   ").append(action("Contadores", "/rustboost stats"))
+                .append("   ").append(action("Motor", "/rustboost motor")));
         return out;
     }
 
-    /** Memory section alone, for /rustboost memory. */
+    private static MutableComponent action(String label, String command) {
+        return Component.literal(label).withStyle(style -> style.withColor(ChatFormatting.AQUA).withUnderlined(true)
+                .withClickEvent(new net.minecraft.network.chat.ClickEvent(
+                        net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, command)));
+    }
+
     public static List<Component> memoryPanel() {
-        List<Component> full = dashboard();
-        List<Component> out = new ArrayList<>();
-        for (int i = 0; i < full.size(); i++) {
-            String text = full.get(i).getString();
-            if (text.contains("MEMÓRIA")) {
-                out.add(full.get(i));
-                if (i + 1 < full.size()) {
-                    out.add(full.get(i + 1));
-                }
-                if (i + 2 < full.size()) {
-                    out.add(full.get(i + 2));
-                }
-            }
-        }
-        out.add(Component.literal("  gcRate/ms por s e pior janela: linhas acima. Opt-out: /rustboost memory off")
-                .withStyle(ChatFormatting.DARK_GRAY));
-        return out;
+        return List.of(section("MEMÓRIA"),
+                line("Heap", Component.literal(heapLine(MemoryGovernor.usedBytes() / 1048576.0,
+                        MemoryGovernor.maxBytes() / 1048576.0) + "  ·  " + levelName(MemoryGovernor.level()))
+                        .withStyle(ChatFormatting.WHITE)),
+                line("Coletor", Component.literal(String.format(Locale.ROOT, "%.0f ms/s  ·  maior pausa %.0f ms",
+                        GcPauseMonitor.rateMsPerSec(), GcPauseMonitor.maxRecentPauseMs())).withStyle(ChatFormatting.WHITE)),
+                line("Sistema", Component.literal(com.rustboost.opt.OsPressure.status()).withStyle(ChatFormatting.WHITE)));
     }
 
     /** Stats section alone, for /rustboost stats. */
     public static List<Component> statsPanel() {
         List<Component> out = new ArrayList<>();
         out.add(section("CONTADORES"));
+        out.add(line("", Component.literal(com.rustboost.opt.FurnaceObservation.status()).withStyle(ChatFormatting.GRAY)));
         out.add(line("", Component.literal("Puladas/s: " + com.rustboost.opt.CullStats.perSecond(1)
                 + " (5s: " + com.rustboost.opt.CullStats.perSecond(5)
                 + " · 30s: " + com.rustboost.opt.CullStats.perSecond(30)
@@ -207,7 +177,7 @@ public final class Panel {
 
     /** Green check confirmation line. */
     public static Component confirm(String message) {
-        return Component.literal("  ✔ ").withStyle(ChatFormatting.GREEN)
+        return Component.literal("Janitor  ›  ").withStyle(ChatFormatting.GREEN)
                 .append(Component.literal(message).withStyle(ChatFormatting.WHITE));
     }
 

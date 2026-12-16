@@ -3,8 +3,10 @@ package com.rustboost.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.rustboost.nativebridge.Kernels;
 import com.rustboost.nativebridge.NativeLib;
+import com.rustboost.opt.FurnaceObservation;
 import com.rustboost.opt.Measure;
 import com.rustboost.opt.MemoryGovernor;
 import com.rustboost.opt.ParticleBudget;
@@ -29,32 +31,32 @@ public final class RustBoostCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("rustboost")
                 .then(Commands.literal("status").executes(RustBoostCommand::status))
-                .then(Commands.literal("on").executes(ctx -> toggle(ctx.getSource(), true)))
-                .then(Commands.literal("off").executes(ctx -> toggle(ctx.getSource(), false)))
-                .then(Commands.literal("reload").executes(RustBoostCommand::reload))
+                .then(operatorCommand("on").executes(ctx -> toggle(ctx.getSource(), true)))
+                .then(operatorCommand("off").executes(ctx -> toggle(ctx.getSource(), false)))
+                .then(operatorCommand("reload").executes(RustBoostCommand::reload))
                 .then(Commands.literal("stats").executes(RustBoostCommand::stats))
                 .then(Commands.literal("ram").executes(RustBoostCommand::memory))
                 .then(Commands.literal("memory")
                         .executes(RustBoostCommand::memory)
-                        .then(Commands.literal("on").executes(ctx -> memoryToggle(ctx, true)))
-                        .then(Commands.literal("off").executes(ctx -> memoryToggle(ctx, false))))
+                        .then(operatorCommand("on").executes(ctx -> memoryToggle(ctx, true)))
+                        .then(operatorCommand("off").executes(ctx -> memoryToggle(ctx, false))))
                 .then(Commands.literal("perfil")
                         .executes(RustBoostCommand::profile)
-                        .then(Commands.literal("leve").executes(ctx -> profileSet(ctx, "leve")))
-                        .then(Commands.literal("medio").executes(ctx -> profileSet(ctx, "medio")))
-                        .then(Commands.literal("pesado").executes(ctx -> profileSet(ctx, "pesado")))
-                        .then(Commands.literal("auto").executes(ctx -> profileSet(ctx, "auto"))))
+                        .then(operatorCommand("leve").executes(ctx -> profileSet(ctx, "leve")))
+                        .then(operatorCommand("medio").executes(ctx -> profileSet(ctx, "medio")))
+                        .then(operatorCommand("pesado").executes(ctx -> profileSet(ctx, "pesado")))
+                        .then(operatorCommand("auto").executes(ctx -> profileSet(ctx, "auto"))))
                 .then(Commands.literal("motor").executes(RustBoostCommand::engine))
                 .then(Commands.literal("particulas")
                         .executes(RustBoostCommand::particles)
-                        .then(Commands.literal("on").executes(ctx -> particlesToggle(ctx, true)))
-                        .then(Commands.literal("off").executes(ctx -> particlesToggle(ctx, false))))
-                .then(Commands.literal("reset").executes(RustBoostCommand::reset))
-                .then(Commands.literal("measure")
+                        .then(operatorCommand("on").executes(ctx -> particlesToggle(ctx, true)))
+                        .then(operatorCommand("off").executes(ctx -> particlesToggle(ctx, false))))
+                .then(operatorCommand("reset").executes(RustBoostCommand::reset))
+                .then(operatorCommand("measure")
                         .executes(ctx -> measure(ctx, 10))
                         .then(Commands.argument("segundos", IntegerArgumentType.integer(3, 120))
                                 .executes(ctx -> measure(ctx, IntegerArgumentType.getInteger(ctx, "segundos")))))
-                .then(Commands.literal("target")
+                .then(operatorCommand("target")
                         .then(Commands.argument("fps", DoubleArgumentType.doubleArg(10, 480))
                                 .executes(RustBoostCommand::target)))
                 .then(Commands.literal("nearest")
@@ -63,9 +65,12 @@ public final class RustBoostCommand {
                 .executes(RustBoostCommand::status));
     }
 
+    private static LiteralArgumentBuilder<CommandSourceStack> operatorCommand(String name) {
+        return Commands.literal(name).requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS));
+    }
+
     private static int status(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
-        MemoryGovernor.tick();
         for (Component line : Panel.dashboard()) {
             source.sendSuccess(() -> line, false);
         }
@@ -106,8 +111,7 @@ public final class RustBoostCommand {
         for (Component line : Panel.perfilPanel()) {
             source.sendSuccess(() -> line, false);
         }
-        source.sendSuccess(() -> Component.literal(
-                "  Aplica no proximo segundo. Reverter: /rustboost perfil pesado"), false);
+
         return 1;
     }
 
@@ -161,7 +165,6 @@ public final class RustBoostCommand {
     /** Live memory pressure and the view distance the mod is using. */
     private static int memory(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
-        MemoryGovernor.tick();
         for (Component line : Panel.memoryPanel()) {
             source.sendSuccess(() -> line, false);
         }
@@ -179,6 +182,7 @@ public final class RustBoostCommand {
 
     private static int reset(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
         Tuning.resetCounters();
+        FurnaceObservation.resetCounters();
         sourceMessage(ctx.getSource(), "contadores zerados");
         return 1;
     }
@@ -203,21 +207,21 @@ public final class RustBoostCommand {
 
     private static int toggle(CommandSourceStack source, boolean value) {
         Tuning.setEnabled(value);
-        source.sendSuccess(() -> Component.literal("[RustBoost] live optimization " + (value ? "on" : "off")), true);
+        sourceMessage(source, value ? "Otimização ativada." : "Otimização pausada.");
         return 1;
     }
 
     private static int reload(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
         TuningConfig.load();
-        source.sendSuccess(() -> Component.literal("[RustBoost] config reloaded: " + Tuning.statusLine()), true);
+        sourceMessage(source, "Configuração recarregada.");
         return 1;
     }
 
     private static int target(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
         double fps = DoubleArgumentType.getDouble(ctx, "fps");
         Tuning.setTargetFps(fps);
-        sourceMessage(ctx.getSource(), "target frame time set to " + String.format(Locale.ROOT, "%.2f ms", Tuning.targetFrameMs()));
+        sourceMessage(ctx.getSource(), String.format(Locale.ROOT, "Meta ajustada para %.0f FPS (%.2f ms).", fps, Tuning.targetFrameMs()));
         return 1;
     }
 
